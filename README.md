@@ -6,6 +6,8 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 
+**▶ Live demo:** **https://anishgupta-global.github.io/ai-customer-intelligence-platform/** — the actual dashboard running the mock pipeline over a sample feedback dataset (no signup). Ask the copilot, accept/dismiss recommendations, explore the ranked opportunities. The full app adds Postgres+pgvector, Redis/BullMQ, live connectors, and real-LLM enrichment.
+
 ```mermaid
 flowchart LR
   S[9 connectors + universal webhook] --> A[API] --> Q[(Queue)]
