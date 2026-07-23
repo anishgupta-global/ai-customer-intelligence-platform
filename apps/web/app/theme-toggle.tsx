@@ -21,7 +21,8 @@ export function ThemeToggle() {
 
   return (
     <button className="theme-toggle" onClick={toggle} aria-label="Toggle color theme">
-      {theme === "dark" ? "☾ Dark" : "☀ Light"}
+      <span aria-hidden="true">{theme === "dark" ? "◐" : "◑"}</span>
+      {theme === "dark" ? "Dark" : "Light"}
     </button>
   );
 }

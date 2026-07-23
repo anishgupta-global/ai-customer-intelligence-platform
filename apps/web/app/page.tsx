@@ -187,17 +187,20 @@ export default async function Dashboard() {
   return (
     <>
       <header className="topbar">
-        <div className="brand">
-          <span className="logo" aria-hidden="true">
-            ai
-          </span>
-          Customer Intelligence <small>· Demo Org</small>
-        </div>
-        <div className="topbar-right">
-          <span className="conn">
-            <span className="dot" aria-hidden="true" /> 10 connectors syncing
-          </span>
-          <ThemeToggle />
+        <div className="topbar-inner">
+          <div className="brand">
+            <span className="logo" aria-hidden="true">
+              ai
+            </span>
+            <span className="bname">Customer Intelligence</span>
+            <span className="org">Demo Org</span>
+          </div>
+          <div className="topbar-right">
+            <span className="conn">
+              <span className="dot" aria-hidden="true" /> 10 connectors syncing
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main>
