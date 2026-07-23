@@ -136,7 +136,9 @@ describe("normalize() contract", () => {
       const normalized = connector.normalize({ externalId, payload });
       const parsed = NormalizedFeedbackSchema.parse(normalized);
       expect(parsed.message.length).toBeGreaterThan(10);
-      expect(parsed.source).toBe(connector.meta.type === "appstore" ? "appstore" : connector.meta.type);
+      expect(parsed.source).toBe(
+        connector.meta.type === "appstore" ? "appstore" : connector.meta.type,
+      );
     });
   }
 

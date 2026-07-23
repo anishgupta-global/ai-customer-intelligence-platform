@@ -62,9 +62,11 @@ export const connectors = pgTable("connectors", {
     .references(() => organizations.id),
   type: text("type").notNull(),
   name: text("name").notNull(),
+  /** Secret values encrypted at rest with ENCRYPTION_KEY (AES-256-GCM). */
   config: jsonb("config").$type<Record<string, unknown>>().default({}),
   cursor: jsonb("cursor").$type<Record<string, unknown>>(),
   status: text("status").notNull().default("active"),
+  failureCount: integer("failure_count").notNull().default(0),
   lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -284,3 +286,49 @@ export const digests = pgTable("digests", {
   channels: text("channels").array().notNull().default([]),
   sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Every LLM call: powers the cost dashboard and per-org daily budget enforcement. */
+export const llmCalls = pgTable(
+  "llm_calls",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull(),
+    kind: text("kind").notNull(), // enrich | recommend | copilot
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    costUsd: doublePrecision("cost_usd").notNull().default(0),
+    latencyMs: integer("latency_ms"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("llm_calls_org_created_idx").on(t.orgId, t.createdAt)],
+);
+
+/** Append-only audit trail for admin / config / export actions. */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull(),
+    actor: text("actor"),
+    action: text("action").notNull(),
+    target: text("target"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("audit_log_org_at_idx").on(t.orgId, t.at)],
+);
+
+/** Per-org feature flags (config-driven behavior). */
+export const featureFlags = pgTable(
+  "feature_flags",
+  {
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    flag: text("flag").notNull(),
+    enabled: boolean("enabled").notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.flag] })],
+);

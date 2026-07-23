@@ -1,9 +1,9 @@
 import type { Job } from "bullmq";
 import { eq } from "drizzle-orm";
-import { NormalizedFeedbackSchema } from "@acip/core";
+import { decryptConfig, NormalizedFeedbackSchema } from "@acip/core";
 import { getConnector } from "@acip/connectors";
-import { connectorRuns, connectors, db } from "@acip/db";
-import { getQueue, logger, QUEUES } from "@acip/shared";
+import { connectorRuns, connectors, db, writeAudit } from "@acip/db";
+import { env, getQueue, logger, QUEUES } from "@acip/shared";
 
 /**
  * Connector sync tick: polls every active pull-based connector, normalizes new
@@ -27,7 +27,11 @@ export async function processSync(job: Job<{ connectorId?: string }>): Promise<s
       .returning({ id: connectorRuns.id });
     try {
       const cursor = (row.cursor as { value?: unknown } | null)?.value;
-      const result = await impl.poll({ config: row.config ?? {} }, cursor);
+      // Credentials are encrypted at rest; decrypt only in memory for the call.
+      const config = env.ENCRYPTION_KEY
+        ? decryptConfig(row.config ?? {}, env.ENCRYPTION_KEY)
+        : (row.config ?? {});
+      const result = await impl.poll({ config }, cursor);
       const items = result.items
         .map((raw) => NormalizedFeedbackSchema.safeParse(impl.normalize(raw)))
         .filter((r) => r.success)
@@ -39,7 +43,11 @@ export async function processSync(job: Job<{ connectorId?: string }>): Promise<s
       }
       await db
         .update(connectors)
-        .set({ cursor: { value: result.nextCursor ?? cursor ?? null }, lastSyncAt: new Date() })
+        .set({
+          cursor: { value: result.nextCursor ?? cursor ?? null },
+          lastSyncAt: new Date(),
+          failureCount: 0,
+        })
         .where(eq(connectors.id, row.id));
       await db
         .update(connectorRuns)
@@ -53,6 +61,24 @@ export async function processSync(job: Job<{ connectorId?: string }>): Promise<s
         .update(connectorRuns)
         .set({ finishedAt: new Date(), status: "failed", error: String(err).slice(0, 2000) })
         .where(eq(connectorRuns.id, run.id));
+
+      // Auto-pause after repeated failures so a broken connector stops burning
+      // API calls every tick; surfaced via audit log and connector status.
+      const failureCount = row.failureCount + 1;
+      const shouldPause = failureCount >= env.CONNECTOR_MAX_FAILURES;
+      await db
+        .update(connectors)
+        .set({ failureCount, status: shouldPause ? "paused" : row.status })
+        .where(eq(connectors.id, row.id));
+      if (shouldPause) {
+        await writeAudit({
+          orgId: row.orgId,
+          actor: "system",
+          action: "connector.auto_paused",
+          target: row.id,
+          metadata: { type: row.type, failureCount },
+        });
+      }
     }
   }
   return `synced:${synced} failed:${failed}`;

@@ -12,7 +12,7 @@ import {
 } from "@nestjs/common";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { clusters, db, recommendations } from "@acip/db";
+import { clusters, db, recommendations, writeAudit } from "@acip/db";
 import { orgIdOf, type AuthedRequest } from "./auth.guard";
 import { exportToGithub, exportToJira } from "./export.service";
 
@@ -89,6 +89,12 @@ export class RecommendationsController {
       .update(recommendations)
       .set({ externalRefs: { ...(rec.externalRefs ?? {}), [parsed.data.target]: url } })
       .where(eq(recommendations.id, id));
+    await writeAudit({
+      orgId,
+      action: `recommendation.export.${parsed.data.target}`,
+      target: id,
+      metadata: { url },
+    });
     return { target: parsed.data.target, url };
   }
 }

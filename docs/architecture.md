@@ -24,13 +24,13 @@ flowchart LR
 
 ## Pipeline stages
 
-| Queue | Does | Cost note |
-|---|---|---|
-| `normalize` | Validate against common schema, content-hash dedup, persist | Duplicates **never** reach the LLM |
-| `enrich` | ONE structured LLM call → 17 fields + confidence + rationale | Haiku-tier / mock; prompt cached |
-| `embed` | Embedding vector (local hash default, OpenAI optional) | $0 by default |
-| `cluster` | Nearest-centroid assignment via pgvector, else new cluster | Pure SQL + arithmetic |
-| `score` | Aggregate signals → weighted, explainable 0–100 score | No LLM involved |
+| Queue       | Does                                                         | Cost note                          |
+| ----------- | ------------------------------------------------------------ | ---------------------------------- |
+| `normalize` | Validate against common schema, content-hash dedup, persist  | Duplicates **never** reach the LLM |
+| `enrich`    | ONE structured LLM call → 17 fields + confidence + rationale | Haiku-tier / mock; prompt cached   |
+| `embed`     | Embedding vector (local hash default, OpenAI optional)       | $0 by default                      |
+| `cluster`   | Nearest-centroid assignment via pgvector, else new cluster   | Pure SQL + arithmetic              |
+| `score`     | Aggregate signals → weighted, explainable 0–100 score        | No LLM involved                    |
 
 All stages are idempotent, retried 5× with exponential backoff, and safe to
 replay (at-least-once delivery + upserts).

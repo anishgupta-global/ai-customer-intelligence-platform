@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   HttpCode,
   NotFoundException,
   Param,
@@ -13,6 +14,7 @@ import { NormalizedFeedbackSchema } from "@acip/core";
 import { getConnector } from "@acip/connectors";
 import { getQueue, QUEUES } from "@acip/shared";
 import { orgIdOf, type AuthedRequest } from "./auth.guard";
+import { verifyWebhookSignature, type RawRequest } from "./webhook-verify";
 
 const IngestBatchSchema = z.object({
   items: z.array(NormalizedFeedbackSchema).min(1).max(1000),
@@ -40,6 +42,10 @@ export class IngestController {
   @Post("webhook/:type")
   @HttpCode(202)
   async webhook(@Req() req: AuthedRequest, @Param("type") type: string, @Body() body: unknown) {
+    // Reject forged webhooks when a signing secret is configured for this type.
+    if (!verifyWebhookSignature(type, req as unknown as RawRequest)) {
+      throw new ForbiddenException("invalid webhook signature");
+    }
     // Slack Events API handshake: echo the challenge back.
     const challenge = (body as { type?: string; challenge?: string } | null) ?? {};
     if (challenge.type === "url_verification" && challenge.challenge) {

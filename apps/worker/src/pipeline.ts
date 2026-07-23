@@ -12,18 +12,20 @@ import {
   type ScoringWeights,
   DEFAULT_WEIGHTS,
 } from "@acip/core";
-import { embedText, enrichItem } from "@acip/ai";
+import { detectLanguage, embedText, enrichItem } from "@acip/ai";
 import {
   clusterMembers,
   clusters,
+  dailySpendUsd,
   db,
   embeddings,
   enrichments,
   feedbackItems,
   opportunities,
+  recordLlmCall,
   scoringConfigs,
 } from "@acip/db";
-import { getQueue, logger, QUEUES } from "@acip/shared";
+import { env, getQueue, logger, QUEUES } from "@acip/shared";
 
 interface ItemJob {
   itemId: string;
@@ -55,7 +57,6 @@ export async function processNormalize(
       source: item.source,
       channel: item.channel,
       ts: item.ts ? new Date(item.ts) : new Date(),
-      language: item.language,
       customer: item.customer,
       company: item.company,
       plan: item.plan,
@@ -66,6 +67,7 @@ export async function processNormalize(
       attachments: item.attachments,
       metadata: item.metadata,
       contentHash,
+      language: item.language ?? detectLanguage(item.message),
       status: "normalized",
     })
     .onConflictDoNothing({
@@ -106,6 +108,20 @@ export async function processEnrich(job: Job<ItemJob>): Promise<string> {
   const [row] = await db.select().from(feedbackItems).where(eq(feedbackItems.id, itemId)).limit(1);
   if (!row) return "skipped:missing-item";
 
+  // Hard cost ceiling: stop spending once the org's daily budget is exhausted.
+  // Items stay visible un-enriched and are retried by the reconcile sweeper.
+  if (env.LLM_PROVIDER !== "mock" && env.LLM_DAILY_BUDGET_USD > 0) {
+    const spent = await dailySpendUsd(orgId);
+    if (spent >= env.LLM_DAILY_BUDGET_USD) {
+      await db
+        .update(feedbackItems)
+        .set({ status: "budget_hold" })
+        .where(eq(feedbackItems.id, itemId));
+      logger.warn({ orgId, spent, budget: env.LLM_DAILY_BUDGET_USD }, "daily LLM budget reached");
+      return "skipped:budget";
+    }
+  }
+
   const normalized: NormalizedFeedback = {
     externalId: row.externalId,
     source: row.source,
@@ -119,7 +135,9 @@ export async function processEnrich(job: Job<ItemJob>): Promise<string> {
     message: row.message,
   };
 
-  const { enrichment, model, promptVersion } = await enrichItem(normalized);
+  const started = Date.now();
+  const { enrichment, provider, model, promptVersion, usage, costUsd } =
+    await enrichItem(normalized);
   const values = { itemId, orgId, ...enrichment, model, promptVersion };
   const { itemId: _pk, ...updateSet } = values;
   await db
@@ -127,6 +145,19 @@ export async function processEnrich(job: Job<ItemJob>): Promise<string> {
     .values(values)
     .onConflictDoUpdate({ target: enrichments.itemId, set: updateSet });
   await db.update(feedbackItems).set({ status: "enriched" }).where(eq(feedbackItems.id, itemId));
+
+  if (provider !== "mock") {
+    await recordLlmCall({
+      orgId,
+      kind: "enrich",
+      provider,
+      model,
+      inputTokens: usage?.inputTokens ?? 0,
+      outputTokens: usage?.outputTokens ?? 0,
+      costUsd,
+      latencyMs: Date.now() - started,
+    });
+  }
 
   await getQueue(QUEUES.embed).add("embed", { itemId, orgId } satisfies ItemJob);
   return `enriched:${itemId}`;
@@ -144,6 +175,7 @@ export async function processEmbed(job: Job<ItemJob>): Promise<string> {
 
   const { vec, model } = await embedText(row.message);
   await db.insert(embeddings).values({ itemId, orgId, vec, model }).onConflictDoNothing();
+  await db.update(feedbackItems).set({ status: "embedded" }).where(eq(feedbackItems.id, itemId));
 
   await getQueue(QUEUES.cluster).add("cluster", { itemId, orgId } satisfies ItemJob);
   return `embedded:${itemId}`;
@@ -171,8 +203,7 @@ export async function processCluster(job: Job<ItemJob>): Promise<string> {
         LIMIT 1`,
   );
   const nearest = result.rows[0] as
-    | { id: string; item_count: number; centroid: string; sim: number }
-    | undefined;
+    { id: string; item_count: number; centroid: string; sim: number } | undefined;
 
   let clusterId: string;
   let similarity = 1;
@@ -185,7 +216,11 @@ export async function processCluster(job: Job<ItemJob>): Promise<string> {
     const norm = Math.sqrt(merged.reduce((acc, v) => acc + v * v, 0)) || 1;
     await db
       .update(clusters)
-      .set({ centroid: merged.map((v) => v / norm), itemCount: n + 1, lastSeen: item?.ts ?? new Date() })
+      .set({
+        centroid: merged.map((v) => v / norm),
+        itemCount: n + 1,
+        lastSeen: item?.ts ?? new Date(),
+      })
       .where(eq(clusters.id, clusterId));
   } else {
     const [created] = await db
@@ -203,12 +238,16 @@ export async function processCluster(job: Job<ItemJob>): Promise<string> {
     clusterId = created.id;
   }
 
-  await db
-    .insert(clusterMembers)
-    .values({ clusterId, itemId, similarity })
-    .onConflictDoNothing();
+  await db.insert(clusterMembers).values({ clusterId, itemId, similarity }).onConflictDoNothing();
+  await db.update(feedbackItems).set({ status: "clustered" }).where(eq(feedbackItems.id, itemId));
 
-  await getQueue(QUEUES.score).add("score", { clusterId, orgId });
+  // Debounce scoring: a deterministic delayed jobId collapses a burst of new
+  // members for the same cluster into a single rescore instead of one per item.
+  await getQueue(QUEUES.score).add(
+    "score",
+    { clusterId, orgId },
+    { jobId: `score:${clusterId}`, delay: 5000 },
+  );
   return `clustered:${itemId}→${clusterId}`;
 }
 

@@ -21,6 +21,8 @@ export const QUEUES = {
   trend: "trend",
   recommend: "recommend",
   digest: "digest",
+  reconcile: "reconcile",
+  consolidate: "consolidate",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

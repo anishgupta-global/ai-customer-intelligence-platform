@@ -17,7 +17,11 @@ interface RecommendationRow {
 async function buildBody(rec: RecommendationRow): Promise<{ title: string; body: string }> {
   const evidence = rec.evidenceItemIds.length
     ? await db
-        .select({ id: feedbackItems.id, source: feedbackItems.source, message: feedbackItems.message })
+        .select({
+          id: feedbackItems.id,
+          source: feedbackItems.source,
+          message: feedbackItems.message,
+        })
         .from(feedbackItems)
         .where(inArray(feedbackItems.id, rec.evidenceItemIds.slice(0, 3)))
     : [];
@@ -25,7 +29,9 @@ async function buildBody(rec: RecommendationRow): Promise<{ title: string; body:
     `**Problem:** ${rec.problem}`,
     rec.rootCause ? `**Root cause:** ${rec.rootCause}` : "",
     rec.affected ? `**Affected:** ${rec.affected}` : "",
-    rec.revenueRisk > 0 ? `**Revenue at risk:** $${Math.round(rec.revenueRisk).toLocaleString("en-US")}` : "",
+    rec.revenueRisk > 0
+      ? `**Revenue at risk:** $${Math.round(rec.revenueRisk).toLocaleString("en-US")}`
+      : "",
     `**Recommendation:** ${rec.recommendation}`,
     rec.expectedImpact ? `**Expected impact:** ${rec.expectedImpact}` : "",
     `**Confidence:** ${Math.round(rec.confidence * 100)}%`,
@@ -61,7 +67,9 @@ export async function exportToGithub(rec: RecommendationRow): Promise<string> {
 
 export async function exportToJira(rec: RecommendationRow): Promise<string> {
   if (!env.JIRA_BASE_URL || !env.JIRA_EMAIL || !env.JIRA_API_TOKEN || !env.JIRA_PROJECT_KEY) {
-    throw new Error("JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN and JIRA_PROJECT_KEY must be configured");
+    throw new Error(
+      "JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN and JIRA_PROJECT_KEY must be configured",
+    );
   }
   const { title, body } = await buildBody(rec);
   const auth = Buffer.from(`${env.JIRA_EMAIL}:${env.JIRA_API_TOKEN}`).toString("base64");

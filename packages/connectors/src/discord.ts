@@ -14,7 +14,11 @@ const Message = z
     timestamp: z.string().optional(),
     channel_id: z.string().optional(),
     author: z
-      .object({ id: z.string().optional(), username: z.string().optional(), bot: z.boolean().optional() })
+      .object({
+        id: z.string().optional(),
+        username: z.string().optional(),
+        bot: z.boolean().optional(),
+      })
       .optional(),
   })
   .passthrough();

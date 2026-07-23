@@ -1,3 +1,6 @@
+import { Copilot } from "./copilot";
+import { RecommendationActions } from "./recommendation-actions";
+
 export const dynamic = "force-dynamic";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -97,6 +100,9 @@ export default async function Dashboard() {
             ))}
           </div>
 
+          <h2>Ask the PM Copilot</h2>
+          <Copilot />
+
           {summary.alerts.length > 0 && (
             <>
               <h2>🚨 Alerts</h2>
@@ -132,7 +138,7 @@ export default async function Dashboard() {
                     <th>Risk</th>
                     <th>Confidence</th>
                     <th>Evidence</th>
-                    <th>Status</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -143,7 +149,9 @@ export default async function Dashboard() {
                       <td className={r.revenueRisk > 0 ? "neg" : ""}>{money(r.revenueRisk)}</td>
                       <td className="score">{Math.round(r.confidence * 100)}%</td>
                       <td>{r.evidenceCount} items</td>
-                      <td>{r.status}</td>
+                      <td>
+                        <RecommendationActions id={r.id} status={r.status} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>

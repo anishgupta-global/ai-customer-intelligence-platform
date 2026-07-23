@@ -1,5 +1,6 @@
 export * from "./client";
 export * from "./org";
+export * from "./usage";
 export * as schema from "./schema";
 export {
   organizations,
@@ -18,4 +19,7 @@ export {
   recommendations,
   alerts,
   digests,
+  llmCalls,
+  auditLog,
+  featureFlags,
 } from "./schema";

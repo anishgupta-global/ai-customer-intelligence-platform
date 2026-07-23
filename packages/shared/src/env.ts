@@ -37,11 +37,31 @@ const EnvSchema = z.object({
   OPENAI_MODEL: z.string().default("gpt-4o-mini"),
   EMBEDDINGS_PROVIDER: z.enum(["hash", "openai"]).default("hash"),
 
+  // Security
+  /** Required to store native-connector credentials; without it, secret-bearing connectors are refused. */
+  ENCRYPTION_KEY: optionalString,
+  RATE_LIMIT_PER_MIN: z.coerce.number().default(120),
+  COPILOT_RATE_LIMIT_PER_MIN: z.coerce.number().default(10),
+  /** If set, generic webhook requests must carry a valid X-Signature HMAC-SHA256 header. */
+  WEBHOOK_HMAC_SECRET: optionalString,
+  /** If set, Slack Events webhooks are verified against Slack's signing scheme. */
+  SLACK_SIGNING_SECRET: optionalString,
+  PII_REDACTION: z
+    .preprocess((v) => (typeof v === "string" ? v === "true" : v), z.boolean())
+    .default(true),
+
   // API
   API_PORT: z.coerce.number().default(4000),
   API_KEY: optionalString,
   DEFAULT_ORG_NAME: z.string().default("Demo Org"),
   LOG_LEVEL: z.string().default("info"),
+
+  // Reliability
+  CONNECTOR_MAX_FAILURES: z.coerce.number().default(5),
+
+  // Cost control
+  /** Per-org daily LLM spend ceiling (USD). 0 = unlimited. Enrichment stops when exceeded. */
+  LLM_DAILY_BUDGET_USD: z.coerce.number().default(0),
 
   // Automation cadence
   SYNC_INTERVAL_MIN: z.coerce.number().default(5),

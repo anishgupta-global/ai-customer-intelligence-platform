@@ -1,0 +1,5 @@
+# Default owner for everything in the repo.
+* @anishgupta-global
+
+# Connector contributions get connector-focused review.
+/packages/connectors/ @anishgupta-global

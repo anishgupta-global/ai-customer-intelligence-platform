@@ -1,6 +1,6 @@
 # Single image for all three services — compose runs it with different commands.
-# Build:  docker build -t acip .
-# Run:    docker compose --profile app up
+#   docker build -t acip .
+#   docker compose --profile app up --build
 FROM node:22-alpine AS build
 WORKDIR /app
 RUN corepack enable
@@ -9,12 +9,16 @@ COPY apps ./apps
 COPY packages ./packages
 RUN pnpm install --frozen-lockfile
 RUN pnpm build
+# Drop devDependencies to shrink the runtime image.
+RUN pnpm prune --prod
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
-RUN corepack enable
 ENV NODE_ENV=production
-COPY --from=build /app ./
+RUN corepack enable
+# Run as the built-in non-root user.
+COPY --from=build --chown=node:node /app ./
+USER node
 EXPOSE 3000 4000
 # Default command runs the API; compose overrides for worker/web.
 CMD ["node", "apps/api/dist/main.js"]

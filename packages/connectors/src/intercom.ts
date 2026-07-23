@@ -13,15 +13,17 @@ const Conversation = z
       .object({
         subject: z.string().nullish(),
         body: z.string().nullish(),
-        author: z
-          .object({ name: z.string().nullish(), email: z.string().nullish() })
-          .nullish(),
+        author: z.object({ name: z.string().nullish(), email: z.string().nullish() }).nullish(),
       })
       .optional(),
   })
   .passthrough();
 
-const stripHtml = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const stripHtml = (s: string) =>
+  s
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 /** Intercom conversations via the search API (cursor = last updated_at). */
 export const intercomConnector: Connector = {

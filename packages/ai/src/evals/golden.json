@@ -1,0 +1,118 @@
+[
+  {
+    "message": "Checkout fails with a PayPal timeout error every time.",
+    "intent": "bug_report",
+    "sentiment": "negative"
+  },
+  {
+    "message": "The app crashes when I open the reports tab after the update.",
+    "intent": "bug_report",
+    "sentiment": "negative"
+  },
+  {
+    "message": "Payment does not go through, card is declined incorrectly.",
+    "intent": "bug_report",
+    "sentiment": "negative"
+  },
+  {
+    "message": "Login is broken, I get an error 500 every time.",
+    "intent": "bug_report",
+    "sentiment": "negative"
+  },
+  {
+    "message": "Please add a dark mode, my eyes hurt at night.",
+    "intent": "feature_request",
+    "sentiment": "neutral"
+  },
+  {
+    "message": "I wish there was a way to export reports to CSV.",
+    "intent": "feature_request",
+    "sentiment": "neutral"
+  },
+  {
+    "message": "Would be great to have Slack notifications for new orders.",
+    "intent": "feature_request",
+    "sentiment": "neutral"
+  },
+  {
+    "message": "Can you add the ability to bulk-edit records?",
+    "intent": "feature_request",
+    "sentiment": "neutral"
+  },
+  {
+    "message": "Your pricing is too expensive, we are switching to Flowmate.",
+    "intent": "churn_risk",
+    "sentiment": "negative"
+  },
+  {
+    "message": "Thinking about cancelling, the cost no longer matches the value.",
+    "intent": "churn_risk",
+    "sentiment": "negative"
+  },
+  {
+    "message": "We will downgrade unless the renewal price comes down.",
+    "intent": "churn_risk",
+    "sentiment": "negative"
+  },
+  {
+    "message": "Love the product, the new dashboard is amazing. Thank you!",
+    "intent": "praise",
+    "sentiment": "positive"
+  },
+  {
+    "message": "Fantastic support, they solved my issue in minutes.",
+    "intent": "praise",
+    "sentiment": "positive"
+  },
+  {
+    "message": "This is the best analytics tool I have used, excellent work.",
+    "intent": "praise",
+    "sentiment": "positive"
+  },
+  {
+    "message": "How do I invite teammates to my workspace?",
+    "intent": "question",
+    "sentiment": "neutral"
+  },
+  {
+    "message": "Where can I find the billing settings?",
+    "intent": "question",
+    "sentiment": "neutral"
+  },
+  { "message": "How to reset my password?", "intent": "question", "sentiment": "neutral" },
+  {
+    "message": "The onboarding was confusing and I got stuck at setup.",
+    "intent": "complaint",
+    "sentiment": "negative"
+  },
+  {
+    "message": "Support was slow and unhelpful, very frustrating.",
+    "intent": "complaint",
+    "sentiment": "negative"
+  },
+  {
+    "message": "The interface is cluttered and hard to navigate.",
+    "intent": "complaint",
+    "sentiment": "negative"
+  },
+  {
+    "message": "We were charged twice this month, please refund.",
+    "intent": "bug_report",
+    "sentiment": "negative"
+  },
+  {
+    "message": "The mobile app is really slow to load lately.",
+    "intent": "complaint",
+    "sentiment": "negative"
+  },
+  {
+    "message": "Great app overall, works as expected.",
+    "intent": "praise",
+    "sentiment": "positive"
+  },
+  {
+    "message": "Please add two-factor authentication support.",
+    "intent": "feature_request",
+    "sentiment": "neutral"
+  }
+]

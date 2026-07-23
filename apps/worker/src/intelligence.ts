@@ -72,7 +72,9 @@ export async function processTrend(_job: Job): Promise<string> {
         detail: `${row.recent} reports in the last 7 days vs ${row.prior} the week before.`,
         payload: { recent: row.recent, prior: row.prior, velocity },
       });
-      await sendSlack(`:rotating_light: ${title}\n${row.recent} reports this week (prev ${row.prior}).`);
+      await sendSlack(
+        `:rotating_light: ${title}\n${row.recent} reports this week (prev ${row.prior}).`,
+      );
       fired++;
     }
   }
@@ -131,7 +133,9 @@ export async function processRecommend(_job: Job): Promise<string> {
       // Grounding guardrail: no evidence, no recommendation.
       if (members.length === 0) continue;
 
-      const rootCauses = [...new Set(members.map((m) => m.rootCause).filter((r): r is string => !!r))];
+      const rootCauses = [
+        ...new Set(members.map((m) => m.rootCause).filter((r): r is string => !!r)),
+      ];
       const breakdown = opp.breakdown as { trendVelocity?: { raw?: number } } | null;
       const input: RecommendationInput = {
         clusterTitle: opp.title,
@@ -174,18 +178,24 @@ export async function processRecommend(_job: Job): Promise<string> {
 
 /** Digest tick: weekly executive summary, stored and delivered to Slack/email. */
 export async function processDigest(_job: Job): Promise<string> {
-  const orgs = await db.select({ id: organizations.id, name: organizations.name }).from(organizations);
+  const orgs = await db
+    .select({ id: organizations.id, name: organizations.name })
+    .from(organizations);
   let sent = 0;
   for (const org of orgs) {
     const [{ newItems }] = await db
       .select({ newItems: sql<number>`count(*)::int` })
       .from(feedbackItems)
-      .where(and(eq(feedbackItems.orgId, org.id), sql`${feedbackItems.ts} >= now() - interval '7 days'`));
+      .where(
+        and(eq(feedbackItems.orgId, org.id), sql`${feedbackItems.ts} >= now() - interval '7 days'`),
+      );
     const sentiment = await db
       .select({ sentiment: enrichments.sentiment, count: sql<number>`count(*)::int` })
       .from(enrichments)
       .innerJoin(feedbackItems, eq(enrichments.itemId, feedbackItems.id))
-      .where(and(eq(enrichments.orgId, org.id), sql`${feedbackItems.ts} >= now() - interval '7 days'`))
+      .where(
+        and(eq(enrichments.orgId, org.id), sql`${feedbackItems.ts} >= now() - interval '7 days'`),
+      )
       .groupBy(enrichments.sentiment);
     const topOpps = await db
       .select({
@@ -222,7 +232,9 @@ export async function processDigest(_job: Job): Promise<string> {
         (o, i) =>
           `${i + 1}. ${o.title} — score ${o.score}, ${o.itemCount} reports, $${Math.round(o.revenueAtRisk).toLocaleString("en-US")} at risk`,
       ),
-      ...(recentAlerts.length ? [``, `*Alerts this week:*`, ...recentAlerts.map((a) => `• ${a.title}`)] : []),
+      ...(recentAlerts.length
+        ? [``, `*Alerts this week:*`, ...recentAlerts.map((a) => `• ${a.title}`)]
+        : []),
       ...(topRecs.length
         ? [``, `*Proposed actions:*`, ...topRecs.map((r) => `• ${r.recommendation}`)]
         : []),
@@ -231,7 +243,8 @@ export async function processDigest(_job: Job): Promise<string> {
 
     const channels: string[] = [];
     if (await sendSlack(markdown)) channels.push("slack");
-    if (await sendEmail(`Weekly customer intelligence — ${org.name}`, markdown)) channels.push("email");
+    if (await sendEmail(`Weekly customer intelligence — ${org.name}`, markdown))
+      channels.push("email");
 
     await db.insert(digests).values({
       orgId: org.id,

@@ -9,15 +9,15 @@
 
 ## Executive Summary — Key Decisions Up Front
 
-| # | Decision | Choice | Why | Rejected alternative |
-|---|----------|--------|-----|----------------------|
-| D1 | Language/stack | **TypeScript everywhere** (Next.js + NestJS + BullMQ) | One language, shared types end-to-end, one CI toolchain, cheapest to maintain solo | FastAPI (Python) — better ML libs, but splits the codebase into 2 languages for a product whose "ML" is LLM API calls |
-| D2 | Vector store | **pgvector inside Postgres** | Zero extra infra, fine to ~5–10M vectors with HNSW; behind an adapter interface | Qdrant — better at 50M+ vectors; adopt later via the adapter, not now |
-| D3 | Queue | **BullMQ on Redis** | Redis is already needed for cache/rate-limits; BullMQ gives retries, DLQ, repeatable jobs, dashboards for free | Kafka — real streaming semantics but heavy ops cost; unjustified below ~1k events/sec |
-| D4 | LLM strategy | **Tiered: Haiku-class for per-item enrichment, Sonnet-class for cluster-level reasoning, batch API + prompt caching** | 90%+ of tokens are classification — cheapest model wins; expensive reasoning runs on clusters (hundreds), not items (millions) | One big model for everything — 10–20× the cost for marginal gain |
-| D5 | Platform breadth | **3 universal connectors (Webhook-in, Email-in, Zapier/Make-compatible) + native connectors** | The universal trio makes *dozens* of platforms work on day 1 with zero code; native connectors added incrementally | Building 19 native connectors before launch — months of work, most idle |
-| D6 | Deployment | **Docker Compose self-host first; Fly.io/Railway recipe for cloud** | Open-source starter must run with one command; cheapest possible footprint (1 VM) | K8s/Terraform first — premature; kept as Phase-4 path |
-| D7 | License | **Apache-2.0** | Max adoption + patent grant; right for a "SaaS starter" positioning | AGPL-3.0 — protects against cloud resellers but scares enterprise contributors |
+| #   | Decision         | Choice                                                                                                                | Why                                                                                                                            | Rejected alternative                                                                                                  |
+| --- | ---------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| D1  | Language/stack   | **TypeScript everywhere** (Next.js + NestJS + BullMQ)                                                                 | One language, shared types end-to-end, one CI toolchain, cheapest to maintain solo                                             | FastAPI (Python) — better ML libs, but splits the codebase into 2 languages for a product whose "ML" is LLM API calls |
+| D2  | Vector store     | **pgvector inside Postgres**                                                                                          | Zero extra infra, fine to ~5–10M vectors with HNSW; behind an adapter interface                                                | Qdrant — better at 50M+ vectors; adopt later via the adapter, not now                                                 |
+| D3  | Queue            | **BullMQ on Redis**                                                                                                   | Redis is already needed for cache/rate-limits; BullMQ gives retries, DLQ, repeatable jobs, dashboards for free                 | Kafka — real streaming semantics but heavy ops cost; unjustified below ~1k events/sec                                 |
+| D4  | LLM strategy     | **Tiered: Haiku-class for per-item enrichment, Sonnet-class for cluster-level reasoning, batch API + prompt caching** | 90%+ of tokens are classification — cheapest model wins; expensive reasoning runs on clusters (hundreds), not items (millions) | One big model for everything — 10–20× the cost for marginal gain                                                      |
+| D5  | Platform breadth | **3 universal connectors (Webhook-in, Email-in, Zapier/Make-compatible) + native connectors**                         | The universal trio makes _dozens_ of platforms work on day 1 with zero code; native connectors added incrementally             | Building 19 native connectors before launch — months of work, most idle                                               |
+| D6  | Deployment       | **Docker Compose self-host first; Fly.io/Railway recipe for cloud**                                                   | Open-source starter must run with one command; cheapest possible footprint (1 VM)                                              | K8s/Terraform first — premature; kept as Phase-4 path                                                                 |
+| D7  | License          | **Apache-2.0**                                                                                                        | Max adoption + patent grant; right for a "SaaS starter" positioning                                                            | AGPL-3.0 — protects against cloud resellers but scares enterprise contributors                                        |
 
 Everything below expands and justifies these.
 
@@ -29,9 +29,10 @@ Everything below expands and justifies these.
 
 **Problem.** PM teams receive feedback across 10–20 channels. Today it is analyzed manually (tagging spreadsheets, quarterly "voice of customer" decks), which is slow (days–weeks), lossy (sampling bias), and backward-looking. By the time a trend is spotted, revenue is already at risk.
 
-**Vision.** Feedback flows in from every channel automatically; within minutes each item is understood (intent, sentiment, severity, segment, root cause), merged with duplicates, clustered into themes, scored by business impact, and turned into *recommendations with confidence and revenue-at-risk* — not dashboards someone still has to interpret. A PM asks questions in natural language and gets grounded, citable answers.
+**Vision.** Feedback flows in from every channel automatically; within minutes each item is understood (intent, sentiment, severity, segment, root cause), merged with duplicates, clustered into themes, scored by business impact, and turned into _recommendations with confidence and revenue-at-risk_ — not dashboards someone still has to interpret. A PM asks questions in natural language and gets grounded, citable answers.
 
 **Success metrics (product):**
+
 - Time from feedback arriving → classified & clustered: **< 5 min** (p95)
 - Analyst hours to produce a weekly VoC summary: **days → < 10 min review**
 - % of feedback items auto-triaged without human touch: **> 90%**
@@ -41,13 +42,13 @@ Everything below expands and justifies these.
 
 ## 2. User Personas
 
-| Persona | Role | Needs | Key surface |
-|---|---|---|---|
-| **Priya — Senior PM** (primary) | Owns a product area | "What should I build next and why?" Ranked opportunities, evidence links, roadmap ammo | Dashboard, Copilot, Recommendations |
-| **Marco — Head of Product / CPO** | Portfolio decisions | Executive summary, sentiment & churn trends, revenue at risk by segment | Exec dashboard, weekly digest |
-| **Sofia — Support/CX Lead** | Runs Zendesk/Intercom | Emerging-issue alerts, regression detection after releases, dedup of bug reports | Alerts, Trends, Jira sync |
-| **Dev — Platform Engineer** | Self-hosts & extends | 1-command deploy, clean connector SDK, no vendor lock-in, sane docs | Repo, docs, connector SDK |
-| **Ana — Data/Ops Analyst** (secondary) | Custom analysis | API/exports, configurable scoring weights, explainable labels | REST API, scoring config |
+| Persona                                | Role                  | Needs                                                                                  | Key surface                         |
+| -------------------------------------- | --------------------- | -------------------------------------------------------------------------------------- | ----------------------------------- |
+| **Priya — Senior PM** (primary)        | Owns a product area   | "What should I build next and why?" Ranked opportunities, evidence links, roadmap ammo | Dashboard, Copilot, Recommendations |
+| **Marco — Head of Product / CPO**      | Portfolio decisions   | Executive summary, sentiment & churn trends, revenue at risk by segment                | Exec dashboard, weekly digest       |
+| **Sofia — Support/CX Lead**            | Runs Zendesk/Intercom | Emerging-issue alerts, regression detection after releases, dedup of bug reports       | Alerts, Trends, Jira sync           |
+| **Dev — Platform Engineer**            | Self-hosts & extends  | 1-command deploy, clean connector SDK, no vendor lock-in, sane docs                    | Repo, docs, connector SDK           |
+| **Ana — Data/Ops Analyst** (secondary) | Custom analysis       | API/exports, configurable scoring weights, explainable labels                          | REST API, scoring config            |
 
 ## 3. User Journey
 
@@ -62,6 +63,7 @@ Everything below expands and justifies these.
 ## 4. Functional Requirements
 
 **FR-1 Connectors & ingestion**
+
 - FR-1.1 Modular connector framework; new connector = 1 module implementing a small interface (see §10).
 - FR-1.2 Universal connectors: inbound **Webhook**, **Email-in** (IMAP + forwarding address), **Zapier/Make/n8n-compatible endpoint** — any platform that can send email or webhooks works with zero code.
 - FR-1.3 Native connectors (phased): Zendesk, Intercom, Slack, Discord, Gmail, Outlook, HubSpot, Salesforce, Jira, Notion, Google Forms, Typeform, App Store, Google Play, Reddit, X/Twitter, LinkedIn comments, website chat widget, call transcripts (file/API drop).
@@ -88,17 +90,17 @@ Everything below expands and justifies these.
 
 ## 5. Non-Functional Requirements
 
-| Area | Requirement |
-|---|---|
-| Latency | Item ingested → enriched & visible: p95 < 5 min; dashboard queries p95 < 500 ms; copilot first token < 3 s |
-| Throughput | Design for 100k items/day on 1 VM; scale path to 5M/day (§16) |
-| Availability | 99.5% self-host target; pipeline tolerates worker crashes (at-least-once + idempotency) |
-| Durability | Raw payloads retained; enrichment reproducible (model+prompt versioned) |
-| Multi-tenancy | Org-scoped everything; optional Postgres RLS; no cross-tenant leakage |
-| Cost | LLM cost < $0.002/item enriched at defaults (§18); runs on a $20–40/mo VM |
-| Privacy | PII detection + optional redaction before LLM calls; data residency = wherever you host it |
-| Extensibility | New connector ≤ 1 day; new enrichment field = prompt+schema change, no migration of old data required |
-| I18n | Feedback in any language; enrichment normalized to English labels + original preserved |
+| Area          | Requirement                                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| Latency       | Item ingested → enriched & visible: p95 < 5 min; dashboard queries p95 < 500 ms; copilot first token < 3 s |
+| Throughput    | Design for 100k items/day on 1 VM; scale path to 5M/day (§16)                                              |
+| Availability  | 99.5% self-host target; pipeline tolerates worker crashes (at-least-once + idempotency)                    |
+| Durability    | Raw payloads retained; enrichment reproducible (model+prompt versioned)                                    |
+| Multi-tenancy | Org-scoped everything; optional Postgres RLS; no cross-tenant leakage                                      |
+| Cost          | LLM cost < $0.002/item enriched at defaults (§18); runs on a $20–40/mo VM                                  |
+| Privacy       | PII detection + optional redaction before LLM calls; data residency = wherever you host it                 |
+| Extensibility | New connector ≤ 1 day; new enrichment field = prompt+schema change, no migration of old data required      |
+| I18n          | Feedback in any language; enrichment normalized to English labels + original preserved                     |
 
 ## 6. Technical Architecture
 
@@ -205,6 +207,7 @@ Conventions: cursor pagination everywhere, RFC 7807 problem+json errors, idempot
 ## 9. AI Pipeline
 
 **9.1 Stages (all async, all idempotent):**
+
 ```
 normalize → dedup gate → enrich (LLM) → embed → cluster-assign → score → recommend → notify
 ```
@@ -213,15 +216,17 @@ normalize → dedup gate → enrich (LLM) → embed → cluster-assign → score
 
 **9.3 Enrichment:** single structured-output call per item (Haiku-class model, JSON schema enforced, temperature 0). All 17 fields in one call — never one call per field. Micro-batching: up to 20 short items per request where provider allows; Anthropic **Batch API** (50% discount) for backfills and non-urgent queues; **prompt caching** for the static instruction block (~90% of prompt tokens cached). Output includes per-field `confidence` and `rationale` → stored → rendered in UI (explainability requirement). Prompts live in `packages/ai/prompts/` and are **versioned**; `prompt_version` + `model` stored on every row so enrichment is reproducible and re-runnable.
 
-**9.4 Embedding + clustering:** open-source embedding model by default (e.g. `bge-base` via ONNX in-process — $0, no API) with an adapter to hosted APIs. Incremental clustering: nearest-centroid assignment (pgvector HNSW) if sim ≥ θ, else new candidate cluster; nightly consolidation job (HDBSCAN over recent vectors) merges/splits and asks the mid-tier LLM to (re)title + summarize each changed cluster — LLM runs per *cluster*, not per item.
+**9.4 Embedding + clustering:** open-source embedding model by default (e.g. `bge-base` via ONNX in-process — $0, no API) with an adapter to hosted APIs. Incremental clustering: nearest-centroid assignment (pgvector HNSW) if sim ≥ θ, else new candidate cluster; nightly consolidation job (HDBSCAN over recent vectors) merges/splits and asks the mid-tier LLM to (re)title + summarize each changed cluster — LLM runs per _cluster_, not per item.
 
 **9.5 Scoring (no LLM — pure math, cheap, explainable, configurable):**
+
 ```
 score = Σ wᵢ · normalized(signalᵢ)
 signals: frequency, trend_velocity, revenue_sum, ARR/MRR of affected accounts,
          company_size_mix, strategic_tag, churn_risk, severity, confidence,
          business_impact
 ```
+
 Weights in `scoring_configs.weights` (UI-editable); `score_breakdown` stores each term so every ranking is inspectable.
 
 **9.6 Recommendations:** scheduled job over top-N opportunities; Sonnet-class model receives the cluster summary, trend stats, affected-account roll-up, and sample verbatims → emits problem / root cause / affected / revenue risk / recommendation / expected impact / confidence, **with mandatory `evidence_item_ids`**. Guardrail: any output citing zero items is rejected and retried once, then dropped (anti-hallucination).
@@ -237,16 +242,18 @@ Weights in `scoring_configs.weights` (UI-editable); `score_breakdown` stores eac
 **Queues (BullMQ):** `sync`, `normalize`, `enrich`, `enrich-batch`, `embed`, `cluster`, `score`, `recommend`, `notify`, `digest`, `export`, `dlq`.
 
 **Connector SDK — adding a platform is one file:**
+
 ```ts
 interface Connector {
-  meta: { type: string; auth: 'oauth2'|'apikey'|'webhook'|'imap'; schedule?: string };
+  meta: { type: string; auth: "oauth2" | "apikey" | "webhook" | "imap"; schedule?: string };
   validateConfig(cfg): Result;
-  backfill?(cfg, cursor): AsyncIterable<RawItem>;     // historical
-  poll?(cfg, cursor): Promise<{items: RawItem[]; nextCursor}>;
-  parseWebhook?(req): RawItem[];                       // push-based
-  normalize(raw: RawItem): NormalizedFeedback;         // → common schema
+  backfill?(cfg, cursor): AsyncIterable<RawItem>; // historical
+  poll?(cfg, cursor): Promise<{ items: RawItem[]; nextCursor }>;
+  parseWebhook?(req): RawItem[]; // push-based
+  normalize(raw: RawItem): NormalizedFeedback; // → common schema
 }
 ```
+
 Registered in a manifest; UI config form generated from a zod schema; contract-tested against recorded fixtures. Webhook-first where possible (free, instant), polling with cursors otherwise, per-connector rate-limit budgets.
 
 **Scheduling:** BullMQ repeatable jobs (cron) — connector syncs (per-connector cron), trend detection (hourly), consolidation clustering (nightly), recommendation refresh (6h), digests (daily/weekly per org), Jira/GitHub sync (15 min). All schedules org-configurable.
@@ -283,22 +290,23 @@ Monorepo via **pnpm workspaces + Turborepo** (task caching keeps CI fast/cheap).
 
 ## 12. Technology Choices (justification + tradeoffs)
 
-| Layer | Choice | Why | Alternatives & tradeoff |
-|---|---|---|---|
-| Frontend | Next.js 15, React 19, TS, Tailwind, shadcn/ui, TanStack Query, Recharts | Industry default, SSR for dashboard speed, huge contributor familiarity | Remix/SvelteKit — fine, smaller hiring/contributor pool |
-| Backend | NestJS 10 (Fastify adapter) | Built-in DI (SOLID), modules map to DDD contexts, first-class OpenAPI, same language as front | FastAPI — great, but 2-language repo doubles toolchain; Express — no structure, DI bolted on |
-| ORM | Drizzle | Typed, SQL-first, painless migrations, lighter than Prisma at runtime | Prisma — nicer DX, heavier engine, weaker raw-SQL story for analytics queries |
-| DB | PostgreSQL 16 + pgvector | One database = system of record **and** vector store; RLS available | +Qdrant — only when vectors > ~10M (adapter ready) |
-| Queue | BullMQ + Redis 7 | See D3 | Kafka/RabbitMQ/SQS — documented upgrade path in `core` port |
-| LLM | Claude (Haiku/Sonnet tiers) primary; OpenAI fallback; Ollama local | Cost tiering + provider independence | Single provider — lock-in + outage risk |
-| Embeddings | bge-base ONNX in-process (default, $0) | No per-item API cost at millions of items | OpenAI/Voyage embeddings — better quality, adds cost; switchable |
-| Auth | Auth.js v5 + org RBAC | OSS-friendly, OAuth in minutes, no SaaS dependency | Clerk/Auth0 — faster but paid + lock-in (wrong for OSS starter) |
-| Infra | Docker Compose; GH Actions; GHCR | 1-command self-host | K8s+Terraform — Phase 4 only |
-| Observability | pino + OpenTelemetry + Prometheus /metrics + Grafana (compose profile) | Vendor-neutral, self-hostable | Datadog — $$, closed |
+| Layer         | Choice                                                                  | Why                                                                                           | Alternatives & tradeoff                                                                      |
+| ------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Frontend      | Next.js 15, React 19, TS, Tailwind, shadcn/ui, TanStack Query, Recharts | Industry default, SSR for dashboard speed, huge contributor familiarity                       | Remix/SvelteKit — fine, smaller hiring/contributor pool                                      |
+| Backend       | NestJS 10 (Fastify adapter)                                             | Built-in DI (SOLID), modules map to DDD contexts, first-class OpenAPI, same language as front | FastAPI — great, but 2-language repo doubles toolchain; Express — no structure, DI bolted on |
+| ORM           | Drizzle                                                                 | Typed, SQL-first, painless migrations, lighter than Prisma at runtime                         | Prisma — nicer DX, heavier engine, weaker raw-SQL story for analytics queries                |
+| DB            | PostgreSQL 16 + pgvector                                                | One database = system of record **and** vector store; RLS available                           | +Qdrant — only when vectors > ~10M (adapter ready)                                           |
+| Queue         | BullMQ + Redis 7                                                        | See D3                                                                                        | Kafka/RabbitMQ/SQS — documented upgrade path in `core` port                                  |
+| LLM           | Claude (Haiku/Sonnet tiers) primary; OpenAI fallback; Ollama local      | Cost tiering + provider independence                                                          | Single provider — lock-in + outage risk                                                      |
+| Embeddings    | bge-base ONNX in-process (default, $0)                                  | No per-item API cost at millions of items                                                     | OpenAI/Voyage embeddings — better quality, adds cost; switchable                             |
+| Auth          | Auth.js v5 + org RBAC                                                   | OSS-friendly, OAuth in minutes, no SaaS dependency                                            | Clerk/Auth0 — faster but paid + lock-in (wrong for OSS starter)                              |
+| Infra         | Docker Compose; GH Actions; GHCR                                        | 1-command self-host                                                                           | K8s+Terraform — Phase 4 only                                                                 |
+| Observability | pino + OpenTelemetry + Prometheus /metrics + Grafana (compose profile)  | Vendor-neutral, self-hostable                                                                 | Datadog — $$, closed                                                                         |
 
 ## 13. Third-Party Integrations
 
 **Inbound (feedback sources)** — phased; ✅ = MVP:
+
 - **Universal (MVP, unlock "everything"):** ✅ Inbound Webhook (HMAC), ✅ Email-in (IMAP + forwarding address → covers Gmail/Outlook/any helpdesk), ✅ Zapier/Make/n8n-compatible endpoint (their catalogs = 5,000+ apps feeding us day 1), ✅ CSV/JSONL escape hatch.
 - **Native wave 1 (MVP):** ✅ Zendesk (OAuth, incremental export API), ✅ Intercom (OAuth, conversations API), ✅ Slack (Events API, channel subscribe), ✅ Google Play (Publisher reviews API), ✅ Apple App Store (RSS/App Store Connect).
 - **Wave 2:** Discord, HubSpot, Jira (inbound comments), Notion, Typeform, Google Forms, Reddit (API), website chat widget (embeddable JS).
@@ -326,14 +334,14 @@ Monorepo via **pnpm workspaces + Turborepo** (task caching keeps CI fast/cheap).
 
 ## 16. Scaling Strategy
 
-| Bottleneck (in order hit) | Signal | Response |
-|---|---|---|
-| Enrichment throughput | `enrich` queue depth ↑ | Horizontal: more worker replicas (stateless); raise LLM concurrency; shift bulk to Batch API |
-| LLM rate limits | 429s | Provider failover, token-bucket per provider, batch mode |
-| Postgres reads | dashboard p95 ↑ | Read replica + materialized views for aggregates (refreshed by worker) |
-| Vector search | HNSW recall/latency at ~10M vecs | Swap adapter → Qdrant; partition per org |
-| feedback_items size | >20M rows | Monthly partitioning (documented, migration ready) |
-| Queue | Redis CPU | Redis cluster, or port to SQS/Kafka behind the queue interface |
+| Bottleneck (in order hit) | Signal                           | Response                                                                                     |
+| ------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
+| Enrichment throughput     | `enrich` queue depth ↑           | Horizontal: more worker replicas (stateless); raise LLM concurrency; shift bulk to Batch API |
+| LLM rate limits           | 429s                             | Provider failover, token-bucket per provider, batch mode                                     |
+| Postgres reads            | dashboard p95 ↑                  | Read replica + materialized views for aggregates (refreshed by worker)                       |
+| Vector search             | HNSW recall/latency at ~10M vecs | Swap adapter → Qdrant; partition per org                                                     |
+| feedback_items size       | >20M rows                        | Monthly partitioning (documented, migration ready)                                           |
+| Queue                     | Redis CPU                        | Redis cluster, or port to SQS/Kafka behind the queue interface                               |
 
 Design guarantees that make this safe: workers stateless, stages idempotent, all infra behind ports/adapters, org_id sharding key everywhere.
 
@@ -342,26 +350,26 @@ Design guarantees that make this safe: workers stateless, stages idempotent, all
 - OWASP ASVS-aligned: zod validation on every boundary, parameterized queries only (Drizzle), CSRF on session routes, strict CORS, security headers (helmet), rate limiting.
 - **Tenant isolation:** org_id enforced in repository layer + optional RLS; integration tests assert cross-tenant queries return zero rows.
 - **Secrets:** env-only, encrypted connector creds (§14), key rotation procedure documented.
-- **PII:** detection pass (regex + NER) at normalization; optional redaction *before* text leaves for LLM APIs; configurable retention/deletion job (GDPR right-to-erasure endpoint).
+- **PII:** detection pass (regex + NER) at normalization; optional redaction _before_ text leaves for LLM APIs; configurable retention/deletion job (GDPR right-to-erasure endpoint).
 - **LLM-specific:** prompt-injection hardening — feedback text is always wrapped as untrusted data, never as instructions; copilot tools are typed/whitelisted (no model-generated SQL); outbound actions (Jira/GitHub) require human accept unless org enables auto-mode.
 - **Supply chain:** pnpm lockfile, Dependabot, `pnpm audit` in CI, pinned Docker digests, SECURITY.md with disclosure policy.
 - Audit log for every admin/config/export action.
 
 ## 18. Cost Optimization (first-class requirement)
 
-| Lever | Effect |
-|---|---|
-| Dedup gate before LLM (§9.2) | −20–40% enrichment calls |
-| Haiku-tier for per-item work | ~10–20× cheaper than frontier models |
-| One structured call for all 17 fields | vs. per-field calls: −94% |
-| Prompt caching (static instruction block) | −~85% input-token cost on enrichment |
-| Batch API for backfills/non-urgent | −50% on those tokens |
+| Lever                                              | Effect                                          |
+| -------------------------------------------------- | ----------------------------------------------- |
+| Dedup gate before LLM (§9.2)                       | −20–40% enrichment calls                        |
+| Haiku-tier for per-item work                       | ~10–20× cheaper than frontier models            |
+| One structured call for all 17 fields              | vs. per-field calls: −94%                       |
+| Prompt caching (static instruction block)          | −~85% input-token cost on enrichment            |
+| Batch API for backfills/non-urgent                 | −50% on those tokens                            |
 | LLM reasoning at **cluster** level, not item level | recommendations cost ~$0.01/day/org, not $/item |
-| Local ONNX embeddings | $0 vs ~$0.02/1k items hosted |
-| Scoring = arithmetic, not LLM | $0 |
-| Per-org daily LLM budget + kill switch | hard cost ceiling, alert at 80% |
-| Materialized views for dashboard | no repeated heavy aggregates |
-| Turborepo remote cache + path-filtered CI | minutes, not hours, of Actions usage |
+| Local ONNX embeddings                              | $0 vs ~$0.02/1k items hosted                    |
+| Scoring = arithmetic, not LLM                      | $0                                              |
+| Per-org daily LLM budget + kill switch             | hard cost ceiling, alert at 80%                 |
+| Materialized views for dashboard                   | no repeated heavy aggregates                    |
+| Turborepo remote cache + path-filtered CI          | minutes, not hours, of Actions usage            |
 
 **Estimated unit cost at defaults:** ≈ $0.0006–0.002 per item enriched → 100k items/mo ≈ **$60–200/mo LLM + one small VM**. Every estimate and knob documented in `docs/costs.md`.
 
@@ -394,14 +402,14 @@ Design guarantees that make this safe: workers stateless, stages idempotent, all
 
 ## 22. Testing Strategy
 
-| Layer | Tooling | Scope |
-|---|---|---|
-| Unit | Vitest | `core` domain logic, scoring math, normalizers — fast, no I/O |
-| Integration | Vitest + Testcontainers (pg, redis) | repositories, queue flows, API modules |
+| Layer              | Tooling                                             | Scope                                                                                                 |
+| ------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Unit               | Vitest                                              | `core` domain logic, scoring math, normalizers — fast, no I/O                                         |
+| Integration        | Vitest + Testcontainers (pg, redis)                 | repositories, queue flows, API modules                                                                |
 | Connector contract | recorded fixtures per connector (`fixtures/*.json`) | `normalize()` output matches schema; replayed webhooks parse; **required for every new connector PR** |
-| AI evals | golden set (~200 labeled items) | enrichment accuracy per field; runs on prompt/model change; threshold gate |
-| E2E | Playwright | login → connect webhook source → seed items → see dashboard/recommendation → copilot query |
-| Load (smoke) | k6 script | 1k items/min through pipeline in CI-nightly |
+| AI evals           | golden set (~200 labeled items)                     | enrichment accuracy per field; runs on prompt/model change; threshold gate                            |
+| E2E                | Playwright                                          | login → connect webhook source → seed items → see dashboard/recommendation → copilot query            |
+| Load (smoke)       | k6 script                                           | 1k items/min through pipeline in CI-nightly                                                           |
 
 LLM calls in tests: recorded/mocked by default (deterministic, $0); a manual `eval` workflow hits real APIs. Coverage gate 80% on `core`/`db`; mutation testing optional later.
 
@@ -415,13 +423,13 @@ LLM calls in tests: recorded/mocked by default (deterministic, $0); a manual `ev
 
 ## 24. Roadmap
 
-| Phase | Duration | Delivers |
-|---|---|---|
-| **0 — Foundation** | 2 wk | Monorepo, compose stack, auth+orgs, schema/migrations, queue skeleton, CI, seed data |
-| **1 — MVP** | 4 wk | Universal connectors (webhook/email/zapier) + Zendesk/Intercom/Slack/Play/App Store, full pipeline (normalize→enrich→embed→cluster→score), dashboard v1, Slack+email digest, OpenAPI |
-| **2 — Intelligence** | 3 wk | Recommendations engine, trend/regression/anomaly detection, configurable scoring UI, alerts, Jira/GitHub export |
-| **3 — Copilot & automation** | 3 wk | PM copilot (tool-calling, citations, SSE), exec summary, auto-ticketing flag, wave-2 connectors |
-| **4 — Scale & enterprise** | ongoing | Qdrant adapter, partitioning, read replicas, SSO/SAML, RLS default, Terraform, wave-3 connectors |
+| Phase                        | Duration | Delivers                                                                                                                                                                             |
+| ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **0 — Foundation**           | 2 wk     | Monorepo, compose stack, auth+orgs, schema/migrations, queue skeleton, CI, seed data                                                                                                 |
+| **1 — MVP**                  | 4 wk     | Universal connectors (webhook/email/zapier) + Zendesk/Intercom/Slack/Play/App Store, full pipeline (normalize→enrich→embed→cluster→score), dashboard v1, Slack+email digest, OpenAPI |
+| **2 — Intelligence**         | 3 wk     | Recommendations engine, trend/regression/anomaly detection, configurable scoring UI, alerts, Jira/GitHub export                                                                      |
+| **3 — Copilot & automation** | 3 wk     | PM copilot (tool-calling, citations, SSE), exec summary, auto-ticketing flag, wave-2 connectors                                                                                      |
+| **4 — Scale & enterprise**   | ongoing  | Qdrant adapter, partitioning, read replicas, SSO/SAML, RLS default, Terraform, wave-3 connectors                                                                                     |
 
 ## 25. MVP Definition
 
@@ -455,18 +463,18 @@ Single public monorepo (see §11) plus:
 
 ## 30. Risks & Tradeoffs
 
-| Risk | Likelihood | Impact | Mitigation |
-|---|---|---|---|
-| LLM cost blowup at scale | Med | High | §18 levers, per-org budgets + kill switch, distilled local classifier on roadmap |
-| Hallucinated insights erode trust | Med | High | Grounding contract: every claim carries evidence IDs or is rejected; confidence shown; eval harness gates prompt changes |
-| Connector API churn / rate limits (esp. X, LinkedIn) | High | Med | Universal connectors as fallback; contract tests with fixtures; honest status matrix; LinkedIn shipped as "via Zapier/manual" not native |
-| Clustering quality (garbage themes) | Med | High | Incremental assign + nightly consolidation; human merge/split UI; θ tunable per org |
-| Multi-tenant data leakage | Low | Critical | Repo-layer org scoping + RLS option + cross-tenant integration tests in CI |
-| Single-maintainer bus factor | High | Med | Boring stack, few processes, exhaustive docs, connector SDK lowers contribution bar |
-| Scope creep (19 connectors × 17 fields × copilot) | High | High | Phased roadmap; MVP gate is the acceptance test in §25, nothing more |
-| Tradeoff: pgvector over Qdrant | — | — | Accepts a known ceiling (~10M vecs) to keep ops at one database; adapter makes the swap a config change, not a rewrite |
-| Tradeoff: TS over Python for "AI product" | — | — | We orchestrate LLM APIs, we don't train models; if heavy ML lands later, it becomes a sidecar service, not a rewrite |
-| Tradeoff: at-least-once delivery | — | — | Simpler than exactly-once; idempotency keys make duplicates harmless |
+| Risk                                                 | Likelihood | Impact   | Mitigation                                                                                                                               |
+| ---------------------------------------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| LLM cost blowup at scale                             | Med        | High     | §18 levers, per-org budgets + kill switch, distilled local classifier on roadmap                                                         |
+| Hallucinated insights erode trust                    | Med        | High     | Grounding contract: every claim carries evidence IDs or is rejected; confidence shown; eval harness gates prompt changes                 |
+| Connector API churn / rate limits (esp. X, LinkedIn) | High       | Med      | Universal connectors as fallback; contract tests with fixtures; honest status matrix; LinkedIn shipped as "via Zapier/manual" not native |
+| Clustering quality (garbage themes)                  | Med        | High     | Incremental assign + nightly consolidation; human merge/split UI; θ tunable per org                                                      |
+| Multi-tenant data leakage                            | Low        | Critical | Repo-layer org scoping + RLS option + cross-tenant integration tests in CI                                                               |
+| Single-maintainer bus factor                         | High       | Med      | Boring stack, few processes, exhaustive docs, connector SDK lowers contribution bar                                                      |
+| Scope creep (19 connectors × 17 fields × copilot)    | High       | High     | Phased roadmap; MVP gate is the acceptance test in §25, nothing more                                                                     |
+| Tradeoff: pgvector over Qdrant                       | —          | —        | Accepts a known ceiling (~10M vecs) to keep ops at one database; adapter makes the swap a config change, not a rewrite                   |
+| Tradeoff: TS over Python for "AI product"            | —          | —        | We orchestrate LLM APIs, we don't train models; if heavy ML lands later, it becomes a sidecar service, not a rewrite                     |
+| Tradeoff: at-least-once delivery                     | —          | —        | Simpler than exactly-once; idempotency keys make duplicates harmless                                                                     |
 
 ---
 

@@ -20,15 +20,21 @@ node scripts/demo.mjs         # ingest sample feedback
 
 1. Create `packages/connectors/src/<platform>.ts` implementing the `Connector` interface from `packages/connectors/src/sdk.ts` (push-based sources implement `parseWebhook`, pull-based ones `poll` + cursor).
 2. Call `registerConnector(...)` and export it from `packages/connectors/src/index.ts`.
-3. Add a recorded fixture payload under `packages/connectors/fixtures/<platform>.json` and a test asserting `normalize()` output matches the common schema.
+3. Add a recorded fixture to the `FIXTURES` map in `packages/connectors/src/connectors.test.ts` and a case asserting `normalize()` output matches the common schema.
 4. Document required config in the PR description.
 
-## Rules
+See [docs/connectors.md](docs/connectors.md) for a full walkthrough.
+
+## Definition of Done
 
 - Conventional commits (`feat:`, `fix:`, `docs:`…).
-- `pnpm build && pnpm typecheck && pnpm test` must pass.
+- `pnpm build && pnpm typecheck && pnpm lint && pnpm test` all pass.
+- `pnpm format` applied (Prettier).
+- New/changed behavior has tests; connectors add a fixture + `normalize()` contract test.
 - No secrets in code, fixtures, or tests — ever.
-- New enrichment prompt changes must keep the JSON contract in `packages/ai/src/schema.ts` intact (or update it with a version bump).
+- Enrichment prompt changes keep the JSON contract in `packages/ai/src/schema.ts` intact
+  (or bump `ENRICH_PROMPT_VERSION`) and keep `pnpm eval` above threshold.
+- Docs updated when behavior or config changes.
 
 ## Reporting bugs / requesting features
 

@@ -1,9 +1,11 @@
 import type { NormalizedFeedback } from "@acip/core";
 import type { EnrichmentResult } from "./schema";
 
-const NEG = /crash|error|broken|fail|timeout|time.?out|slow|bug|cancel|refund|angry|frustrat|terrible|worst|stuck|confus|annoy|charge[ds]? twice|lost/i;
+const NEG =
+  /crash|error|broken|fail|timeout|time.?out|slow|bug|cancel|refund|angry|frustrat|terrible|worst|stuck|confus|annoy|charge[ds]? twice|lost/i;
 const POS = /love|great|awesome|amazing|thank|perfect|excellent|fantastic/i;
-const FEATURE_REQ = /wish|please add|would be great|feature request|can you add|need (the )?ability|missing|add support/i;
+const FEATURE_REQ =
+  /wish|please add|would be great|feature request|can you add|need (the )?ability|missing|add support/i;
 const CHURN = /cancel|switch(ing)? to|competitor|churn|leaving|downgrade/i;
 const QUESTION = /\?|how do i|how to|where can i/i;
 
@@ -45,7 +47,8 @@ export function mockEnrich(item: NormalizedFeedback): EnrichmentResult {
   const topic = topicHit?.[1] ?? "general";
   const productArea = topicHit?.[2] ?? "general";
 
-  const critical = /data loss|cannot log ?in|can'?t log ?in|charge[ds]? twice|security|down for/i.test(msg);
+  const critical =
+    /data loss|cannot log ?in|can'?t log ?in|charge[ds]? twice|security|down for/i.test(msg);
   const severity = critical
     ? "critical"
     : intent === "bug_report" || isChurn
@@ -53,7 +56,15 @@ export function mockEnrich(item: NormalizedFeedback): EnrichmentResult {
       : isNeg
         ? "medium"
         : "low";
-  const urgency = critical ? "critical" : isChurn ? "high" : severity === "high" ? "high" : isNeg ? "medium" : "low";
+  const urgency = critical
+    ? "critical"
+    : isChurn
+      ? "high"
+      : severity === "high"
+        ? "high"
+        : isNeg
+          ? "medium"
+          : "low";
 
   const plan = (item.company?.plan ?? item.plan ?? "").toLowerCase();
   const segment = plan.includes("enterprise")

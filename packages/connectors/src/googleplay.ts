@@ -31,7 +31,12 @@ const Review = z
 
 /** Google Play reviews via the androidpublisher v3 API (only reviews from the last week are returned by Google). */
 export const googlePlayConnector: Connector = {
-  meta: { type: "googleplay", displayName: "Google Play Reviews", auth: "oauth2", schedule: "0 */6 * * *" },
+  meta: {
+    type: "googleplay",
+    displayName: "Google Play Reviews",
+    auth: "oauth2",
+    schedule: "0 */6 * * *",
+  },
 
   validateConfig(config) {
     const r = Config.safeParse(config);

@@ -47,7 +47,7 @@ export const webhookConnector: Connector = {
 
   parseWebhook(body: unknown): RawItem[] {
     const list = Array.isArray((body as { items?: unknown[] })?.items)
-      ? ((body as { items: unknown[] }).items)
+      ? (body as { items: unknown[] }).items
       : [body];
     return list
       .map((payload): RawItem | null => {

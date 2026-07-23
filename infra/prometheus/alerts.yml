@@ -1,0 +1,33 @@
+# Prometheus alert rules for the platform. Load into your Prometheus/Alertmanager.
+groups:
+  - name: acip
+    rules:
+      - alert: DeadLetterJobs
+        expr: sum(acip_queue_jobs{state="failed"}) > 0
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Failed jobs in the dead-letter queue"
+          description: "{{ $value }} failed jobs for 15m. Inspect GET /v1/admin/dlq."
+
+      - alert: EnrichQueueBacklog
+        expr: acip_queue_jobs{queue="enrich",state="waiting"} > 1000
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Enrichment queue backing up"
+          description: "Waiting enrich jobs > 1000 for 10m. Scale worker replicas."
+
+      - alert: ApiHighEventLoopLag
+        expr: acip_nodejs_eventloop_lag_seconds > 1
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "API event loop lag high"
+
+      - alert: ApiDown
+        expr: up{job="acip-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "API scrape target is down"

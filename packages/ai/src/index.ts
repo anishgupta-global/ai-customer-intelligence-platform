@@ -3,5 +3,8 @@ export * from "./enrich";
 export * from "./embed";
 export * from "./llm";
 export * from "./recommend";
+export * from "./pricing";
+export * from "./pii";
+export * from "./lang";
 export { mockEnrich } from "./mock";
 export { ENRICH_PROMPT_VERSION, ENRICH_SYSTEM_PROMPT } from "./prompts/enrich-v1";

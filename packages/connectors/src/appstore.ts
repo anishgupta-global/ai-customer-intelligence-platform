@@ -21,7 +21,12 @@ const Entry = z
 
 /** Apple App Store reviews via the public RSS feed — no auth required. */
 export const appStoreConnector: Connector = {
-  meta: { type: "appstore", displayName: "Apple App Store Reviews", auth: "none", schedule: "0 */6 * * *" },
+  meta: {
+    type: "appstore",
+    displayName: "Apple App Store Reviews",
+    auth: "none",
+    schedule: "0 */6 * * *",
+  },
 
   validateConfig(config) {
     const r = Config.safeParse(config);

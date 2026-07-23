@@ -1,0 +1,26 @@
+name: New connector request
+description: Request (or volunteer to build) a new feedback source connector
+labels: [connector, good-first-issue]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: e.g. Freshdesk, Trustpilot, Gong
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Integration mode
+      options: [webhook (push), polling (pull), both]
+  - type: input
+    id: api-docs
+    attributes:
+      label: API documentation URL
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to build this myself (see CONTRIBUTING.md — a connector is one module)

@@ -55,7 +55,10 @@ export function mockRecommendation(input: RecommendationInput): RecommendationTe
       : input.trendVelocity < -0.2
         ? "declining"
         : "stable";
-  const risk = input.revenueAtRisk > 0 ? ` with ~$${Math.round(input.revenueAtRisk).toLocaleString("en-US")} ARR at risk` : "";
+  const risk =
+    input.revenueAtRisk > 0
+      ? ` with ~$${Math.round(input.revenueAtRisk).toLocaleString("en-US")} ARR at risk`
+      : "";
   return {
     problem: `"${input.clusterTitle}" has ${input.itemCount} reports and is ${trendText}${risk}.`,
     rootCause: input.topRootCauses[0],
@@ -84,7 +87,11 @@ export async function generateRecommendation(
   input: RecommendationInput,
 ): Promise<{ text: RecommendationText; model: string; promptVersion: string }> {
   if (env.LLM_PROVIDER === "mock") {
-    return { text: mockRecommendation(input), model: "mock", promptVersion: RECOMMEND_PROMPT_VERSION };
+    return {
+      text: mockRecommendation(input),
+      model: "mock",
+      promptVersion: RECOMMEND_PROMPT_VERSION,
+    };
   }
   const result = await completeJson(SYSTEM_PROMPT, JSON.stringify(input), { tier: "smart" });
   return {

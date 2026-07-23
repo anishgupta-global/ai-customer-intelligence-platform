@@ -88,7 +88,9 @@ export class InsightsController {
     const [{ last7d }] = await db
       .select({ last7d: sql<number>`count(*)::int` })
       .from(feedbackItems)
-      .where(and(eq(feedbackItems.orgId, orgId), sql`${feedbackItems.ts} >= now() - interval '7 days'`));
+      .where(
+        and(eq(feedbackItems.orgId, orgId), sql`${feedbackItems.ts} >= now() - interval '7 days'`),
+      );
     const sentiment = await db
       .select({ sentiment: enrichments.sentiment, count: sql<number>`count(*)::int` })
       .from(enrichments)
@@ -99,7 +101,9 @@ export class InsightsController {
       .from(clusters)
       .where(eq(clusters.orgId, orgId));
     const [{ revenueAtRisk }] = await db
-      .select({ revenueAtRisk: sql<number>`coalesce(sum(${opportunities.revenueAtRisk}), 0)::float` })
+      .select({
+        revenueAtRisk: sql<number>`coalesce(sum(${opportunities.revenueAtRisk}), 0)::float`,
+      })
       .from(opportunities)
       .where(eq(opportunities.orgId, orgId));
     const topOpportunities = await db
@@ -131,7 +135,12 @@ export class InsightsController {
       .orderBy(desc(recommendations.updatedAt))
       .limit(5);
     const recentAlerts = await db
-      .select({ id: alerts.id, title: alerts.title, detail: alerts.detail, firedAt: alerts.firedAt })
+      .select({
+        id: alerts.id,
+        title: alerts.title,
+        detail: alerts.detail,
+        firedAt: alerts.firedAt,
+      })
       .from(alerts)
       .where(and(eq(alerts.orgId, orgId), gte(alerts.firedAt, new Date(Date.now() - 14 * DAY_MS))))
       .orderBy(desc(alerts.firedAt))

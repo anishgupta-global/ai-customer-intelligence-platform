@@ -13,10 +13,7 @@ export async function ensureDefaultOrg(): Promise<string> {
     cachedOrgId = existing[0].id;
     return cachedOrgId;
   }
-  const [org] = await db
-    .insert(organizations)
-    .values({ name: env.DEFAULT_ORG_NAME })
-    .returning();
+  const [org] = await db.insert(organizations).values({ name: env.DEFAULT_ORG_NAME }).returning();
   await db.insert(scoringConfigs).values({
     orgId: org.id,
     name: "default",

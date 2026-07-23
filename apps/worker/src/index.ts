@@ -9,6 +9,7 @@ import {
 } from "./pipeline";
 import { processSync } from "./sync";
 import { processDigest, processRecommend, processTrend } from "./intelligence";
+import { processConsolidate, processReconcile } from "./maintenance";
 
 const workers: Worker[] = [
   createWorker(QUEUES.normalize, processNormalize as never, 10),
@@ -21,6 +22,8 @@ const workers: Worker[] = [
   createWorker(QUEUES.trend, processTrend as never, 1),
   createWorker(QUEUES.recommend, processRecommend as never, 1),
   createWorker(QUEUES.digest, processDigest as never, 1),
+  createWorker(QUEUES.reconcile, processReconcile as never, 1),
+  createWorker(QUEUES.consolidate, processConsolidate as never, 1),
 ];
 
 for (const worker of workers) {
@@ -37,11 +40,16 @@ for (const worker of workers) {
 
 /** Re-register the schedule on every boot so cadence changes in env take effect. */
 async function scheduleRecurringJobs(): Promise<void> {
-  const schedules: { queue: (typeof QUEUES)[keyof typeof QUEUES]; repeat: Record<string, unknown> }[] = [
+  const schedules: {
+    queue: (typeof QUEUES)[keyof typeof QUEUES];
+    repeat: Record<string, unknown>;
+  }[] = [
     { queue: QUEUES.sync, repeat: { every: env.SYNC_INTERVAL_MIN * 60_000 } },
     { queue: QUEUES.trend, repeat: { pattern: "0 * * * *" } },
     { queue: QUEUES.recommend, repeat: { pattern: "30 */6 * * *" } },
     { queue: QUEUES.digest, repeat: { pattern: env.DIGEST_CRON } },
+    { queue: QUEUES.reconcile, repeat: { every: 10 * 60_000 } },
+    { queue: QUEUES.consolidate, repeat: { pattern: "0 3 * * *" } },
   ];
   for (const { queue, repeat } of schedules) {
     const q = getQueue(queue);

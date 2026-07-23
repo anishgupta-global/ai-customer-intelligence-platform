@@ -1,6 +1,6 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { embedText } from "@acip/ai";
-import { clusters, db, enrichments, feedbackItems, opportunities } from "@acip/db";
+import { clusters, db, opportunities } from "@acip/db";
 import { env, logger } from "@acip/shared";
 
 export interface CopilotResult {
@@ -24,7 +24,13 @@ async function searchFeedback(orgId: string, query: string) {
           ORDER BY e.vec <=> ${vecStr}::vector
           LIMIT 8`,
     )
-  ).rows as { id: string; source: string; message: string; sentiment: string | null; topic: string | null }[];
+  ).rows as {
+    id: string;
+    source: string;
+    message: string;
+    sentiment: string | null;
+    topic: string | null;
+  }[];
   return rows.map((r) => ({ ...r, message: r.message.slice(0, 300) }));
 }
 
@@ -59,7 +65,10 @@ async function sentimentTrend(orgId: string, days: number) {
 /* ------------------------------- mock mode ------------------------------- */
 
 async function mockAnswer(orgId: string, question: string): Promise<CopilotResult> {
-  const [hits, opps] = await Promise.all([searchFeedback(orgId, question), topOpportunities(orgId)]);
+  const [hits, opps] = await Promise.all([
+    searchFeedback(orgId, question),
+    topOpportunities(orgId),
+  ]);
   const lines: string[] = [];
   if (opps.length) {
     lines.push("Top opportunities right now:");
@@ -72,10 +81,13 @@ async function mockAnswer(orgId: string, question: string): Promise<CopilotResul
   if (hits.length) {
     lines.push("", "Most relevant feedback for your question:");
     for (const h of hits.slice(0, 4)) {
-      lines.push(`- [${h.id.slice(0, 8)}] (${h.source}, ${h.sentiment ?? "n/a"}) "${h.message.slice(0, 160)}"`);
+      lines.push(
+        `- [${h.id.slice(0, 8)}] (${h.source}, ${h.sentiment ?? "n/a"}) "${h.message.slice(0, 160)}"`,
+      );
     }
   }
-  if (!lines.length) lines.push("No feedback data yet — connect a source or run the demo script first.");
+  if (!lines.length)
+    lines.push("No feedback data yet — connect a source or run the demo script first.");
   lines.push(
     "",
     "(mock copilot: deterministic retrieval without LLM reasoning — set LLM_PROVIDER=anthropic for full answers)",
@@ -88,7 +100,8 @@ async function mockAnswer(orgId: string, question: string): Promise<CopilotResul
 const TOOLS = [
   {
     name: "search_feedback",
-    description: "Semantic search over customer feedback items. Returns id, source, message, sentiment, topic.",
+    description:
+      "Semantic search over customer feedback items. Returns id, source, message, sentiment, topic.",
     input_schema: {
       type: "object",
       properties: { query: { type: "string" } },
@@ -145,7 +158,13 @@ async function anthropicAnswer(orgId: string, question: string): Promise<Copilot
     if (!res.ok) throw new Error(`anthropic ${res.status}: ${await res.text()}`);
     const data = (await res.json()) as {
       stop_reason: string;
-      content: { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> }[];
+      content: {
+        type: string;
+        text?: string;
+        id?: string;
+        name?: string;
+        input?: Record<string, unknown>;
+      }[];
     };
 
     if (data.stop_reason !== "tool_use") {
@@ -181,7 +200,8 @@ async function anthropicAnswer(orgId: string, question: string): Promise<Copilot
     messages.push({ role: "user", content: toolResults });
   }
   return {
-    answer: "I could not converge on an answer within the tool-call budget — try a narrower question.",
+    answer:
+      "I could not converge on an answer within the tool-call budget — try a narrower question.",
     citations: [...citations],
     mode: "anthropic",
   };

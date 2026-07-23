@@ -13,8 +13,9 @@ for (const file of [path.resolve(".env"), path.resolve("../../.env")]) {
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/schema.ts",
-  out: "./drizzle",
+  // Absolute paths so `drizzle-kit` works regardless of the cwd it is invoked from.
+  schema: path.join(__dirname, "src/schema.ts"),
+  out: path.join(__dirname, "drizzle"),
   dbCredentials: {
     url: process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/acip",
   },
