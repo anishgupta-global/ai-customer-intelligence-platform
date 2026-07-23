@@ -1,12 +1,12 @@
 # AI Customer Intelligence Platform
 
-**Autonomous customer-feedback intelligence for product teams.** Feedback flows in from any channel; within seconds each item is understood by AI (intent, sentiment, severity, root cause, revenue risk — with per-field explanations), deduplicated, clustered into themes, scored into ranked opportunities, and turned into **grounded recommendations** with customer evidence attached. Trends fire alerts, weekly digests land in Slack/email, and a copilot answers questions with citations. No CSV uploads, no manual tagging.
+**Autonomous customer-feedback intelligence for product teams, powered by Claude.** Feedback flows in from any channel; within seconds each item is understood by **Claude** (intent, sentiment, severity, root cause, revenue risk — with per-field explanations), deduplicated, clustered into themes, scored into ranked opportunities, and turned into **grounded recommendations** with customer evidence attached. Trends fire alerts, weekly digests land in Slack/email, and a copilot answers questions with citations. No CSV uploads, no manual tagging.
 
 [![CI](https://github.com/anishgupta-global/ai-customer-intelligence-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/anishgupta-global/ai-customer-intelligence-platform/actions)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 
-**▶ Live demo:** **https://anishgupta-global.github.io/ai-customer-intelligence-platform/** — the actual dashboard running the mock pipeline over a sample feedback dataset (no signup). Ask the copilot, accept/dismiss recommendations, explore the ranked opportunities. The full app adds Postgres+pgvector, Redis/BullMQ, live connectors, and real-LLM enrichment.
+**▶ Live demo:** **https://anishgupta-global.github.io/ai-customer-intelligence-platform/** — the actual dashboard running the mock pipeline over a sample feedback dataset (no signup). Ask the copilot, accept/dismiss recommendations, explore the ranked opportunities. The full app adds Postgres+pgvector, Redis/BullMQ, live connectors, and real Claude enrichment.
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,7 @@ flowchart LR
 
 - **Autonomous ingestion** — a scheduler polls every configured connector on its own cadence; webhook sources push instantly. Cursor checkpointing + content-hash dedup mean crashes never lose or double-count feedback.
 - **9 connectors shipped**: Zendesk, Intercom, Slack (events + polling), Apple App Store, Google Play, Reddit, Discord, Typeform, and a **universal webhook** that works with Zapier/Make/n8n → 5,000+ more apps with zero code. A new connector is one module against a small SDK.
-- **Explainable AI enrichment** — one structured LLM call extracts 17 fields per item, each with a one-line rationale. Runs on Claude (cheap tier for items, smart tier for reasoning), OpenAI, or a **zero-cost mock provider** so everything works without API keys.
+- **Explainable AI enrichment, powered by Claude** — one structured Claude call extracts 17 fields per item, each with a one-line rationale. **Claude Haiku 4.5** handles per-item enrichment and **Claude Sonnet 5** does the reasoning (recommendations + copilot); an OpenAI fallback and a **zero-cost mock provider** are also built in, so everything works without API keys.
 - **Customer intelligence** — embedding-based clustering (pgvector HNSW), duplicate merging _before_ any LLM spend, configurable weighted opportunity scoring with a full per-signal breakdown.
 - **Recommendation engine** — top opportunities become problem → root cause → affected → revenue-at-risk → recommendation → expected impact → confidence. Evidence item IDs are attached from real cluster members, so **citations can never be hallucinated**. One-click export to **GitHub Issues** or **Jira**.
 - **Trend detection & alerts** — emerging issues (volume acceleration past a configurable velocity) fire alerts to the dashboard and Slack.
@@ -53,11 +53,13 @@ Open **http://localhost:3000** — sentiment, themes, ranked opportunities, and 
 
 Fully containerized alternative: `docker compose --profile app up --build`.
 
-Real AI instead of the mock provider — set in `.env`:
+Turn on **Claude** (recommended — real enrichment + the tool-calling copilot) in `.env`:
 
 ```
 LLM_PROVIDER=anthropic
 ANTHROPIC_API_KEY=sk-ant-...
+# ANTHROPIC_MODEL=claude-haiku-4-5       # cheap tier — per-item enrichment
+# ANTHROPIC_SMART_MODEL=claude-sonnet-5  # smart tier — recommendations + copilot
 ```
 
 ## Connect your feedback

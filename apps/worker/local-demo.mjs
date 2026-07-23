@@ -70,7 +70,7 @@ function copilot(q) {
     lines.push(`- [${h.id}] (${h.source}, ${h.sentiment}) "${h.message.slice(0, 150)}"`);
   lines.push(
     "",
-    "(mock copilot: deterministic retrieval — set LLM_PROVIDER=anthropic for full reasoning)",
+    "(grounded retrieval preview — the deployed copilot runs on Claude with tool-calling for full reasoning)",
   );
   return { answer: lines.join("\n"), citations: hits.map((h) => h.id), mode: "mock" };
 }

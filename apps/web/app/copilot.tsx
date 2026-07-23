@@ -42,8 +42,8 @@ export function Copilot() {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && ask(question)}
-          placeholder="Ask about your customers…"
-          aria-label="Ask the PM copilot"
+          placeholder="Ask Claude about your customers…"
+          aria-label="Ask Claude about your customers"
         />
         <button onClick={() => ask(question)} disabled={loading}>
           {loading ? "Thinking…" : "Ask"}

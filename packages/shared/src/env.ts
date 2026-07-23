@@ -30,9 +30,10 @@ const EnvSchema = z.object({
   // LLM
   LLM_PROVIDER: z.enum(["mock", "anthropic", "openai"]).default("mock"),
   ANTHROPIC_API_KEY: optionalString,
+  /** Cheap tier for per-item enrichment. Claude Haiku 4.5. */
   ANTHROPIC_MODEL: z.string().default("claude-haiku-4-5"),
-  /** Higher-reasoning tier used for recommendations + copilot. */
-  ANTHROPIC_SMART_MODEL: z.string().default("claude-sonnet-4-5"),
+  /** Higher-reasoning tier used for recommendations + copilot. Claude Sonnet 5. */
+  ANTHROPIC_SMART_MODEL: z.string().default("claude-sonnet-5"),
   OPENAI_API_KEY: optionalString,
   OPENAI_MODEL: z.string().default("gpt-4o-mini"),
   EMBEDDINGS_PROVIDER: z.enum(["hash", "openai"]).default("hash"),

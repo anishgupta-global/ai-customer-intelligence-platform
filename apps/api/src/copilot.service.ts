@@ -90,7 +90,7 @@ async function mockAnswer(orgId: string, question: string): Promise<CopilotResul
     lines.push("No feedback data yet — connect a source or run the demo script first.");
   lines.push(
     "",
-    "(mock copilot: deterministic retrieval without LLM reasoning — set LLM_PROVIDER=anthropic for full answers)",
+    "(grounded retrieval preview — the live copilot runs on Claude with tool-calling for full reasoning; set LLM_PROVIDER=anthropic to enable it)",
   );
   return { answer: lines.join("\n"), citations: hits.map((h) => h.id), mode: "mock" };
 }

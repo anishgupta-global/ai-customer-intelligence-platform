@@ -199,6 +199,9 @@ export default async function Dashboard() {
             <span className="conn">
               <span className="dot" aria-hidden="true" /> 10 connectors syncing
             </span>
+            <span className="powered">
+              Powered by <b>Claude</b>
+            </span>
             <ThemeToggle />
           </div>
         </div>
@@ -206,7 +209,10 @@ export default async function Dashboard() {
       <main>
         <p className="eyebrow">Workspace overview · last 7 days</p>
         <h1>Customer Intelligence</h1>
-        <p className="sub">Autonomous feedback analysis across 10 channels — live view</p>
+        <p className="sub">
+          Claude reads every review across 10 channels and turns it into ranked, evidence-backed
+          actions — live.
+        </p>
 
         {!summary ? (
           <div className="empty">
@@ -283,7 +289,7 @@ export default async function Dashboard() {
               </>
             )}
 
-            <h2>Ask the PM Copilot</h2>
+            <h2>Ask Claude</h2>
             <Copilot />
 
             <h2>Recommendations</h2>

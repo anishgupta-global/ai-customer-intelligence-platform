@@ -87,9 +87,11 @@ async function openaiJson(system: string, user: string): Promise<LlmJsonResult> 
 }
 
 /**
- * Provider-agnostic "complete to JSON" call. Providers are selected by env,
- * with one repair retry on malformed output before the job-level retry kicks in.
- * tier="smart" routes to the higher-reasoning model (recommendations, copilot).
+ * "Complete to JSON" call. Claude is the primary provider: tier="cheap" runs
+ * Claude Haiku 4.5 for per-item enrichment, tier="smart" routes to Claude
+ * Sonnet 5 for reasoning (recommendations, copilot). OpenAI is a drop-in
+ * fallback and mock runs at $0 — the provider is selected by env. One repair
+ * retry fires on malformed output before the job-level retry kicks in.
  */
 export async function completeJson(
   system: string,

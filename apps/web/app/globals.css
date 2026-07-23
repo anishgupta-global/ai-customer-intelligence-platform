@@ -202,6 +202,22 @@ body {
     display: none;
   }
 }
+.powered {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-pill);
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.powered b {
+  color: var(--coral);
+  font-weight: 600;
+}
 .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -223,6 +239,7 @@ body {
 }
 @media (max-width: 640px) {
   .brand .org,
+  .powered,
   .conn {
     display: none;
   }

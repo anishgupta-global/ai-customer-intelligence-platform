@@ -48,13 +48,15 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-sans);font-si
 .brand .org{font-size:12px;font-weight:500;color:var(--text-2);border:1px solid var(--border-soft);border-radius:var(--r-pill);padding:3px 10px;white-space:nowrap}
 .topbar-right{display:flex;align-items:center;gap:14px}
 .conn{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;white-space:nowrap}
+.powered{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--text-2);border:1px solid var(--border-soft);border-radius:var(--r-pill);padding:3px 10px;white-space:nowrap}
+.powered b{color:var(--coral);font-weight:600}
 .dot{position:relative;width:8px;height:8px;border-radius:var(--r-pill);background:var(--ok-fg);flex-shrink:0}
 .dot::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--ok-fg);animation:ping 1.9s cubic-bezier(0,0,.2,1) infinite}
 @keyframes ping{0%{transform:scale(.7);opacity:.55}80%,100%{transform:scale(2.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.dot::after{animation:none;display:none}}
 .theme-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-medium);background:var(--surface);color:var(--text-2);border-radius:var(--r-6);height:32px;padding:0 12px;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer}
 .theme-toggle:hover{background:var(--bg-soft);border-color:var(--border-strong)}
-@media (max-width:640px){.brand .org,.conn{display:none}}
+@media (max-width:640px){.brand .org,.powered,.conn{display:none}}
 main{max-width:1160px;margin:0 auto;padding:28px 24px 80px}
 .eyebrow{font-size:10px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:6px}
 h1{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.01em}
@@ -148,6 +150,7 @@ const html = `<!doctype html>
     <div class="brand"><span class="logo" aria-hidden="true">ai</span><span class="bname">Customer Intelligence</span><span class="org">Demo Org</span></div>
     <div class="topbar-right">
       <span class="conn"><span class="dot" aria-hidden="true"></span> 10 connectors syncing</span>
+      <span class="powered">Powered by <b>Claude</b></span>
       <button class="theme-toggle" id="theme" aria-label="Toggle color theme"><span aria-hidden="true">◐</span> Dark</button>
     </div>
   </div>
@@ -155,16 +158,16 @@ const html = `<!doctype html>
 <main>
   <p class="eyebrow">Workspace overview · last 7 days</p>
   <h1>Customer Intelligence</h1>
-  <p class="sub">Autonomous feedback analysis across 10 channels — live view</p>
+  <p class="sub">Claude reads every review across 10 channels and turns it into ranked, evidence-backed actions — live.</p>
   <div class="tiles" id="tiles"></div>
   <div class="h2row"><h2>Feedback volume &amp; sentiment</h2><span class="h2meta" id="trendmeta"></span></div>
   <div class="card"><div id="chart"></div><div class="chart-legend" id="chartlegend"></div></div>
   <h2 id="alertsHead" style="display:none">Emerging issues</h2>
   <div class="alerts" id="alerts"></div>
-  <h2>Ask the PM Copilot</h2>
+  <h2>Ask Claude</h2>
   <div class="copilot">
     <div class="copilot-row">
-      <input id="q" placeholder="Ask about your customers…" value="Why is churn increasing?" aria-label="Ask the PM copilot" />
+      <input id="q" placeholder="Ask Claude about your customers…" value="Why is churn increasing?" aria-label="Ask Claude about your customers" />
       <button class="btn" id="ask">Ask</button>
     </div>
     <div class="chips" id="chips"></div>
@@ -265,7 +268,7 @@ function copilot(q){
   }
   lines.push("",wantFeature?"Representative requests:":"Most relevant feedback for your question:");
   hits.forEach(c=>lines.push(\`- [\${c.id}] (\${c.source}, \${c.sentiment}) "\${c.message.slice(0,150)}"\`));
-  document.getElementById("answer").innerHTML=\`<div class="answer">\${esc(lines.join("\\n")).replace(/\\[([a-z0-9-]+)\\]/gi,'<span class="cite">[$1]</span>')}</div><p class="cites">Cited \${hits.length} feedback item(s) · retrieved from \${nf.format(S.itemsLast7d)} this week.</p><p class="note">mock copilot: deterministic retrieval without LLM reasoning — the deployed app uses Claude tool-calling for full answers.</p>\`;
+  document.getElementById("answer").innerHTML=\`<div class="answer">\${esc(lines.join("\\n")).replace(/\\[([a-z0-9-]+)\\]/gi,'<span class="cite">[$1]</span>')}</div><p class="cites">Cited \${hits.length} feedback item(s) · retrieved from \${nf.format(S.itemsLast7d)} this week.</p><p class="note">grounded retrieval preview — the deployed copilot runs on Claude with tool-calling for full reasoning.</p>\`;
 }
 const CHIPS=["Why is churn increasing?","What features should we build next?","Which complaints affect enterprise customers?","Summarize this week's pain points."];
 document.getElementById("chips").innerHTML=CHIPS.map(c=>\`<button class="chip">\${c}</button>\`).join("");
