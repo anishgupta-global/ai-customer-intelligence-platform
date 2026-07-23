@@ -1,0 +1,107 @@
+{
+  "items": [
+    {
+      "externalId": "zd-1001",
+      "source": "zendesk",
+      "channel": "ticket",
+      "message": "Checkout keeps failing with a PayPal timeout error. Our finance team cannot complete purchases and we lost two orders today.",
+      "customer": { "name": "Karin Meyer", "email": "karin@nordwind.example" },
+      "company": { "name": "Nordwind GmbH", "plan": "enterprise", "arr": 120000 },
+      "productVersion": "3.4.0"
+    },
+    {
+      "externalId": "zd-1002",
+      "source": "zendesk",
+      "channel": "ticket",
+      "message": "PayPal payment times out at checkout every time since the last update. This is urgent, we process hundreds of orders.",
+      "company": { "name": "Bergmann AG", "plan": "enterprise", "arr": 240000 },
+      "productVersion": "3.4.0"
+    },
+    {
+      "externalId": "ic-2001",
+      "source": "intercom",
+      "channel": "chat",
+      "message": "Payment with PayPal times out during checkout, error appears after 30 seconds. Happening since version 3.4.",
+      "company": { "name": "Studio Lumen", "plan": "pro", "arr": 18000 },
+      "productVersion": "3.4.0"
+    },
+    {
+      "externalId": "ic-2002",
+      "source": "intercom",
+      "channel": "chat",
+      "message": "Checkout keeps failing with a PayPal timeout error. Our finance team cannot complete purchases and we lost two orders today.",
+      "company": { "name": "Duplicate Corp", "plan": "pro", "arr": 20000 }
+    },
+    {
+      "externalId": "as-3001",
+      "source": "appstore",
+      "channel": "review",
+      "message": "App is great but I really wish there was a dark mode. My eyes hurt at night. Please add dark mode!",
+      "customer": { "name": "appstore-user-91" }
+    },
+    {
+      "externalId": "gp-3002",
+      "source": "googleplay",
+      "channel": "review",
+      "message": "Would be great to have a dark mode theme option. Otherwise solid app.",
+      "customer": { "name": "play-user-17" }
+    },
+    {
+      "externalId": "sl-4001",
+      "source": "slack",
+      "channel": "#customer-feedback",
+      "message": "Customer on the enterprise plan says onboarding is confusing, they got stuck at the workspace setup step and needed support.",
+      "company": { "name": "Trellis Inc", "plan": "enterprise", "arr": 96000 },
+      "journeyStage": "onboarding"
+    },
+    {
+      "externalId": "sl-4002",
+      "source": "slack",
+      "channel": "#customer-feedback",
+      "message": "Another new user confused during signup — the invite teammates step is unclear and they almost gave up.",
+      "journeyStage": "onboarding"
+    },
+    {
+      "externalId": "ic-2003",
+      "source": "intercom",
+      "channel": "chat",
+      "message": "Your pricing is getting too expensive for what we use. If the next renewal goes up again we are switching to Flowmate.",
+      "company": { "name": "Kastanie UG", "plan": "pro", "arr": 24000 }
+    },
+    {
+      "externalId": "zd-1003",
+      "source": "zendesk",
+      "channel": "ticket",
+      "message": "Thinking about cancelling our subscription. The cost does not match the value anymore, pricing per seat is too expensive.",
+      "company": { "name": "Molke & Söhne", "plan": "business", "arr": 45000 }
+    },
+    {
+      "externalId": "as-3003",
+      "source": "appstore",
+      "channel": "review",
+      "message": "The app crashes every time I open the reports tab after updating to 3.4. Cannot use it at all now.",
+      "productVersion": "3.4.0"
+    },
+    {
+      "externalId": "wh-5001",
+      "source": "webhook",
+      "channel": "nps",
+      "message": "Love the product, the new analytics dashboard is amazing and saves me hours every week. Thank you!",
+      "company": { "name": "Happy Ltd", "plan": "pro", "arr": 12000 }
+    },
+    {
+      "externalId": "gm-6001",
+      "source": "gmail",
+      "channel": "email",
+      "message": "We were charged twice this month. Please fix the billing issue and refund the duplicate invoice as soon as possible.",
+      "company": { "name": "Fenster24", "plan": "business", "arr": 60000 }
+    },
+    {
+      "externalId": "rd-7001",
+      "source": "reddit",
+      "channel": "r/saas",
+      "message": "Export to CSV is missing in reports. Really need the ability to export data for our weekly board meeting.",
+      "customer": { "name": "u/data_pm" }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+import { env, logger } from "@acip/shared";
+
+export interface LlmUsage {
+  inputTokens: number;
+  outputTokens: number;
+}
+
+export interface LlmJsonResult {
+  json: unknown;
+  model: string;
+  usage?: LlmUsage;
+}
+
+function extractJson(text: string): unknown {
+  const stripped = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "");
+  const start = stripped.indexOf("{");
+  const end = stripped.lastIndexOf("}");
+  if (start === -1 || end === -1) throw new Error("no JSON object in LLM response");
+  return JSON.parse(stripped.slice(start, end + 1));
+}
+
+async function anthropicJson(system: string, user: string): Promise<LlmJsonResult> {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": env.ANTHROPIC_API_KEY ?? "",
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model: env.ANTHROPIC_MODEL,
+      max_tokens: 1024,
+      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+      messages: [{ role: "user", content: user }],
+    }),
+  });
+  if (!res.ok) throw new Error(`anthropic ${res.status}: ${await res.text()}`);
+  const data = (await res.json()) as {
+    content: { type: string; text?: string }[];
+    usage?: { input_tokens: number; output_tokens: number };
+  };
+  const text = data.content.find((c) => c.type === "text")?.text ?? "";
+  return {
+    json: extractJson(text),
+    model: env.ANTHROPIC_MODEL,
+    usage: data.usage
+      ? { inputTokens: data.usage.input_tokens, outputTokens: data.usage.output_tokens }
+      : undefined,
+  };
+}
+
+async function openaiJson(system: string, user: string): Promise<LlmJsonResult> {
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${env.OPENAI_API_KEY ?? ""}`,
+    },
+    body: JSON.stringify({
+      model: env.OPENAI_MODEL,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`openai ${res.status}: ${await res.text()}`);
+  const data = (await res.json()) as {
+    choices: { message: { content: string } }[];
+    usage?: { prompt_tokens: number; completion_tokens: number };
+  };
+  return {
+    json: extractJson(data.choices[0]?.message?.content ?? ""),
+    model: env.OPENAI_MODEL,
+    usage: data.usage
+      ? { inputTokens: data.usage.prompt_tokens, outputTokens: data.usage.completion_tokens }
+      : undefined,
+  };
+}
+
+/**
+ * Provider-agnostic "complete to JSON" call. Providers are selected by env,
+ * with one repair retry on malformed output before the job-level retry kicks in.
+ */
+export async function completeJson(system: string, user: string): Promise<LlmJsonResult> {
+  const provider = env.LLM_PROVIDER;
+  const call = provider === "anthropic" ? anthropicJson : provider === "openai" ? openaiJson : null;
+  if (!call) throw new Error(`completeJson called with non-API provider "${provider}"`);
+  try {
+    return await call(system, user);
+  } catch (err) {
+    logger.warn({ err: String(err) }, "LLM call failed, retrying once with repair hint");
+    return call(system, `${user}\n\nReturn ONLY a valid JSON object.`);
+  }
+}
