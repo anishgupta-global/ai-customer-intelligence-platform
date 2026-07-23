@@ -221,12 +221,109 @@ h2 {
   letter-spacing: 0.04em;
   color: var(--muted);
 }
+.tile .row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
 .tile .value {
-  font-size: 32px;
-  line-height: 40px;
+  font-size: 30px;
+  line-height: 38px;
   font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+}
+.tile .tfoot {
+  font-size: 12px;
+  color: var(--muted);
+}
+.delta {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.delta.bad {
+  background: var(--bad-bg);
+  color: var(--bad-fg);
+}
+.delta.up {
+  background: var(--neu-bg);
+  color: var(--text-2);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-8);
+  padding: 18px;
+}
+.h2row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 30px 0 12px;
+}
+.h2row h2 {
+  margin: 0;
+}
+.h2meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+.chart-legend {
+  display: flex;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.chart-legend b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.alert {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--bad-bg);
+  border-radius: var(--r-8);
+  padding: 12px 14px;
+}
+.alert .adot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--bad-fg);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.alert .atitle {
+  font-weight: 600;
+  color: var(--bad-fg);
+  font-size: 13px;
+}
+.alert .adetail {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.wow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.wow.up {
+  color: var(--bad-fg);
 }
 
 .sentbar {
@@ -350,10 +447,19 @@ tbody tr:hover {
   background: rgba(91, 141, 239, 0.12);
   color: var(--cat-product);
 }
-.pill.ai {
+.pill.feature {
   border-color: transparent;
   background: rgba(169, 112, 255, 0.12);
   color: var(--cat-ai);
+}
+.pill.praise {
+  border-color: transparent;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+.pill,
+.sent {
+  text-transform: capitalize;
 }
 
 .sent {

@@ -1,11 +1,12 @@
 /**
  * Builds a self-contained static demo (demo/index.html) for GitHub Pages from
- * demo-data.json — the real output of the mock pipeline over the sample dataset.
- * Design language mirrors the portfolio (anishgupta.eu): Asana-style PM
- * workspace — coral accent on near-black, Inter + JetBrains Mono, status pills,
- * dark-default with a light toggle. Copilot + accept/dismiss run client-side.
+ * demo-data.json — the real output of the seeded mock pipeline over ~1,600 items
+ * across 14 days (~1,000+ in the last week). Design mirrors the portfolio
+ * (anishgupta.eu): Asana-style PM workspace, coral on near-black, Inter + mono,
+ * status pills, KPI deltas, a 14-day trend chart, dark-default with a light toggle.
+ * Copilot + accept/dismiss run client-side.
  *
- *   node scripts/build-demo.mjs
+ *   node scripts/build-demo.mjs      (regenerate data first: node apps/worker/gen-demo-data.mjs)
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -37,29 +38,42 @@ const CSS = `
 body{background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:13px;line-height:20px;font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
 .banner{background:var(--surface);border-bottom:1px solid var(--border-soft);color:var(--muted);font-size:12px;text-align:center;padding:7px 16px}
 .banner a{color:var(--coral);text-decoration:none}
-.topbar{display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 24px;border-bottom:1px solid var(--border-soft);background:var(--topbar-bg);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 24px;border-bottom:1px solid var(--border-soft);background:var(--topbar-bg);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;letter-spacing:-.01em}
-.brand .logo{width:22px;height:22px;border-radius:var(--r-6);background:var(--coral);display:grid;place-items:center;color:var(--on-coral);font-weight:700;font-size:11px}
+.brand .logo{width:24px;height:24px;border-radius:var(--r-6);background:var(--coral);display:grid;place-items:center;color:var(--on-coral);font-weight:700;font-size:11px}
 .brand small{color:var(--muted);font-weight:400}
 .topbar-right{display:flex;align-items:center;gap:16px}
 .conn{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
 .dot{width:8px;height:8px;border-radius:var(--r-pill);background:var(--ok-fg)}
 .theme-toggle{border:1px solid var(--border-medium);background:var(--surface);color:var(--text-2);border-radius:var(--r-6);height:30px;padding:0 12px;font-family:inherit;font-size:12px;cursor:pointer}
 .theme-toggle:hover{background:var(--bg-soft)}
-main{max-width:1120px;margin:0 auto;padding:28px 24px 80px}
+main{max-width:1160px;margin:0 auto;padding:28px 24px 80px}
 .eyebrow{font-size:10px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:6px}
 h1{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.01em}
-.sub{color:var(--muted);margin-bottom:28px;font-size:13px}
-h2{font-size:16px;line-height:24px;font-weight:600;letter-spacing:-.01em;margin:30px 0 12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.tile{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--r-8);padding:16px;display:flex;flex-direction:column;gap:8px;transition:background 120ms ease-out}
-.tile:hover{background:var(--bg-soft)}
+.sub{color:var(--muted);margin-bottom:24px;font-size:13px}
+h2{font-size:16px;line-height:24px;font-weight:600;letter-spacing:-.01em;margin:30px 0 6px}
+.h2row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 12px}
+.h2row h2{margin:0}
+.h2meta{color:var(--muted);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--r-8);padding:16px;display:flex;flex-direction:column;gap:8px;transition:border-color 120ms}
+.tile:hover{border-color:var(--border-medium)}
 .tile .label{font-size:11px;line-height:16px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.tile .value{font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.sentbar{display:flex;height:10px;border-radius:var(--r-pill);overflow:hidden;margin:4px 0 10px}
-.legend{display:flex;gap:18px;color:var(--muted);font-size:12px;flex-wrap:wrap}
-.legend b{color:var(--text);font-weight:600}
-.swatch{display:inline-block;width:8px;height:8px;border-radius:var(--r-pill);margin-right:6px;vertical-align:middle}
+.tile .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tile .value{font-size:30px;line-height:38px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tile .tfoot{font-size:12px;color:var(--muted)}
+.delta{font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);white-space:nowrap;font-variant-numeric:tabular-nums}
+.delta.bad{background:var(--bad-bg);color:var(--bad-fg)}
+.delta.up{background:var(--neu-bg);color:var(--text-2)}
+.card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--r-8);padding:18px}
+.chart-legend{display:flex;gap:18px;color:var(--muted);font-size:12px;flex-wrap:wrap;margin-top:10px}
+.chart-legend b{color:var(--text);font-weight:600}
+.swatch{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.alert{display:flex;gap:12px;align-items:flex-start;background:var(--bad-bg);border:1px solid transparent;border-radius:var(--r-8);padding:12px 14px}
+.alert .adot{width:8px;height:8px;border-radius:var(--r-pill);background:var(--bad-fg);margin-top:5px;flex-shrink:0}
+.alert .atitle{font-weight:600;color:var(--bad-fg);font-size:13px}
+.alert .adetail{color:var(--text-2);font-size:12px}
 .tablewrap{overflow-x:auto;border:1px solid var(--border-soft);border-radius:var(--r-8);background:var(--surface)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--border-faint);white-space:nowrap;vertical-align:top}
@@ -68,14 +82,18 @@ tbody tr:last-child td{border-bottom:none}
 tbody tr:hover{background:var(--bg-hover)}
 .score{font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
 .pos{color:var(--ok-fg)}.neg{color:var(--bad-fg)}.neu{color:var(--muted)}
-.wrapcell{white-space:normal;min-width:240px;color:var(--text-2)}
+.wow{font-family:var(--font-mono);font-size:12px}
+.wow.up{color:var(--bad-fg)}
+.wrapcell{white-space:normal;min-width:260px;color:var(--text-2)}
 .rank{color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
-.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border:1px solid var(--border-soft);border-radius:var(--r-pill);font-size:11px;font-weight:500;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border:1px solid var(--border-soft);border-radius:var(--r-pill);font-size:11px;font-weight:500;white-space:nowrap;text-transform:capitalize}
 .pill::before{content:"";width:7px;height:7px;border-radius:var(--r-pill);background:currentColor}
 .pill.bug{border-color:transparent;background:var(--bad-bg);color:var(--bad-fg)}
 .pill.pricing{border-color:transparent;background:rgba(245,158,11,.12);color:var(--cat-brand)}
+.pill.feature{border-color:transparent;background:rgba(169,112,255,.12);color:var(--cat-ai)}
+.pill.praise{border-color:transparent;background:var(--ok-bg);color:var(--ok-fg)}
 .pill.ux{border-color:transparent;background:rgba(91,141,239,.12);color:var(--cat-product)}
-.sent{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:2px 10px;border-radius:var(--r-pill)}
+.sent{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:2px 10px;border-radius:var(--r-pill);text-transform:capitalize}
 .sent::before{content:"";width:7px;height:7px;border-radius:var(--r-pill);background:currentColor}
 .sent.negative{background:var(--bad-bg);color:var(--bad-fg)}
 .sent.neutral{background:var(--neu-bg);color:var(--neu-fg)}
@@ -109,29 +127,30 @@ const html = `<!doctype html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI Customer Intelligence — Live Demo</title>
-<meta name="description" content="Live demo of the AI Customer Intelligence Platform dashboard, running the mock pipeline over a sample feedback dataset." />
+<meta name="description" content="Live demo of the AI Customer Intelligence Platform dashboard analysing ~1,000+ customer reviews a week." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
 <style>${CSS}</style>
 </head>
 <body>
-<div class="banner">Live demo · running the mock pipeline over a sample dataset · <a href="https://github.com/anishgupta-global/ai-customer-intelligence-platform">source on GitHub</a></div>
+<div class="banner">Live demo · ~1,000+ reviews/week analysed by the mock pipeline · <a href="https://github.com/anishgupta-global/ai-customer-intelligence-platform">source on GitHub</a></div>
 <header class="topbar">
   <div class="brand"><span class="logo" aria-hidden="true">ai</span> Customer Intelligence <small>· Demo Org</small></div>
   <div class="topbar-right">
-    <span class="conn"><span class="dot" aria-hidden="true"></span> 4 connectors syncing</span>
+    <span class="conn"><span class="dot" aria-hidden="true"></span> 10 connectors syncing</span>
     <button class="theme-toggle" id="theme" aria-label="Toggle color theme">☾ Dark</button>
   </div>
 </header>
 <main>
-  <p class="eyebrow">Workspace overview</p>
+  <p class="eyebrow">Workspace overview · last 7 days</p>
   <h1>Customer Intelligence</h1>
-  <p class="sub">Autonomous feedback analysis — live view</p>
+  <p class="sub">Autonomous feedback analysis across 10 channels — live view</p>
   <div class="tiles" id="tiles"></div>
-  <h2>Sentiment</h2>
-  <div class="sentbar" id="sentbar" role="img" aria-label="sentiment distribution"></div>
-  <div class="legend" id="legend"></div>
+  <div class="h2row"><h2>Feedback volume &amp; sentiment</h2><span class="h2meta" id="trendmeta"></span></div>
+  <div class="card"><div id="chart"></div><div class="chart-legend" id="chartlegend"></div></div>
+  <h2 id="alertsHead" style="display:none">Emerging issues</h2>
+  <div class="alerts" id="alerts"></div>
   <h2>Ask the PM Copilot</h2>
   <div class="copilot">
     <div class="copilot-row">
@@ -141,41 +160,75 @@ const html = `<!doctype html>
     <div class="chips" id="chips"></div>
     <div id="answer"></div>
   </div>
-  <h2>Recommendations</h2>
+  <div class="h2row"><h2>Recommendations</h2><span class="h2meta">grounded · evidence-linked</span></div>
   <div class="tablewrap"><table><thead><tr><th>Problem</th><th>Recommendation</th><th>Risk</th><th>Confidence</th><th>Evidence</th><th>Action</th></tr></thead><tbody id="recs"></tbody></table></div>
-  <h2>Top opportunities</h2>
-  <div class="tablewrap"><table><thead><tr><th>#</th><th>Theme</th><th>Kind</th><th>Items</th><th>Score</th><th>Revenue at risk</th><th>Segments</th></tr></thead><tbody id="opps"></tbody></table></div>
+  <div class="h2row"><h2>Top opportunities</h2><span class="h2meta" id="oppmeta"></span></div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Theme</th><th>Kind</th><th>Reports (7d)</th><th>WoW</th><th>Score</th><th>Revenue at risk</th><th>Segments</th></tr></thead><tbody id="opps"></tbody></table></div>
   <h2>Latest feedback</h2>
   <div class="tablewrap"><table><thead><tr><th>Source</th><th>Message</th><th>Topic</th><th>Sentiment</th></tr></thead><tbody id="feed"></tbody></table></div>
-  <p class="foot">Static showcase · data is the real output of the deterministic mock pipeline (<code>@acip/ai</code> + <code>@acip/core</code>) over <code>examples/sample-feedback.json</code>. Design mirrors the portfolio at anishgupta.eu. The full app adds Postgres+pgvector, Redis/BullMQ, live connectors, and real-LLM enrichment — run it with <code>docker compose --profile app up</code>. <a href="https://github.com/anishgupta-global/ai-customer-intelligence-platform">GitHub →</a></p>
+  <p class="foot">Static showcase · data is the real output of the deterministic mock pipeline (<code>@acip/ai</code> + <code>@acip/core</code>) over ~1,600 synthetic items across 14 days (~1,000+ in the last week). Design mirrors the portfolio at anishgupta.eu. The full app streams this from live connectors through Postgres+pgvector, Redis/BullMQ, and real-LLM enrichment — <code>docker compose --profile app up</code>. <a href="https://github.com/anishgupta-global/ai-customer-intelligence-platform">GitHub →</a></p>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)};
 const S = DATA.summary, CORPUS = DATA.corpus;
-const money = v => v>=1000 ? "$"+Math.round(v/1000)+"k" : "$"+Math.round(v);
-const kindPill = k => k==="bug"?"bug":k==="pricing"?"pricing":"ux";
+const nf = new Intl.NumberFormat("en-US");
+const money = v => v>=1e6 ? "$"+(v/1e6).toFixed(1)+"M" : v>=1000 ? "$"+Math.round(v/1000)+"k" : "$"+Math.round(v);
+const kindPill = k => k==="bug"?"bug":k==="pricing"?"pricing":k==="feature_request"?"feature":k==="praise"?"praise":"ux";
 const esc = s => (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
 function renderTiles(){
-  const t=[["Feedback items",S.totalItems],["Last 7 days",S.itemsLast7d],["Themes",S.clusterCount],["Revenue at risk",money(S.revenueAtRisk),"neg"]];
-  document.getElementById("tiles").innerHTML=t.map(([l,v,c])=>\`<div class="tile"><div class="label">\${l}</div><div class="value \${c||""}">\${v}</div></div>\`).join("");
-  const neg=S.sentiment.negative||0,neu=S.sentiment.neutral||0,pos=S.sentiment.positive||0,tot=neg+neu+pos||1;
-  document.getElementById("sentbar").innerHTML=\`<span style="width:\${neg/tot*100}%;background:var(--bad-fg)"></span><span style="width:\${neu/tot*100}%;background:var(--neu-fg)"></span><span style="width:\${pos/tot*100}%;background:var(--ok-fg)"></span>\`;
-  document.getElementById("legend").innerHTML=\`<span><span class="swatch" style="background:var(--bad-fg)"></span>Negative <b>\${neg}</b></span><span><span class="swatch" style="background:var(--neu-fg)"></span>Neutral <b>\${neu}</b></span><span><span class="swatch" style="background:var(--ok-fg)"></span>Positive <b>\${pos}</b></span>\`;
+  const iWow=S.itemsWow==null?"":\`<span class="delta up">▲ \${S.itemsWow}%</span>\`;
+  const rWow=S.revenueWow==null?"":\`<span class="delta bad">▲ \${S.revenueWow}%</span>\`;
+  document.getElementById("tiles").innerHTML=[
+    \`<div class="tile"><div class="label">Reviews · last 7 days</div><div class="row"><div class="value">\${nf.format(S.itemsLast7d)}</div>\${iWow}</div><div class="tfoot">\${nf.format(S.totalItems)} across 14 days</div></div>\`,
+    \`<div class="tile"><div class="label">Active themes</div><div class="row"><div class="value">\${S.clusterCount}</div></div><div class="tfoot">auto-clustered</div></div>\`,
+    \`<div class="tile"><div class="label">Revenue at risk · 7d</div><div class="row"><div class="value neg">\${money(S.revenueAtRisk)}</div>\${rWow}</div><div class="tfoot">from negative + churn signals</div></div>\`,
+    \`<div class="tile"><div class="label">Open recommendations</div><div class="row"><div class="value">\${S.topRecommendations.length}</div></div><div class="tfoot">grounded in evidence</div></div>\`,
+  ].join("");
 }
+
+function renderTrend(){
+  const t=S.trend, W=1120, H=180, pad=24, base=H-26, top=14;
+  const max=Math.max(...t.map(d=>d.count))||1;
+  const cw=(W-pad*2)/t.length, bw=Math.min(30,cw*0.62);
+  const y=v=>top+(base-top)*(1-v/max);
+  let bars="";
+  t.forEach((d,i)=>{
+    const cx=pad+cw*i+cw/2, x=cx-bw/2; let yy=base;
+    [["positive","var(--ok-fg)"],["neutral","var(--neu-fg)"],["negative","var(--bad-fg)"]].forEach(([k,c])=>{
+      const h=(base-top)*(d[k]/max); if(h<=0)return; yy-=h;
+      bars+=\`<rect x="\${x.toFixed(1)}" y="\${yy.toFixed(1)}" width="\${bw.toFixed(1)}" height="\${h.toFixed(1)}" fill="\${c}" \${k==="positive"?'rx="2"':''}></rect>\`;
+    });
+  });
+  const divX=pad+cw*7;
+  const grid=[0,0.5,1].map(f=>{const gy=top+(base-top)*(1-f);return \`<line x1="\${pad}" y1="\${gy}" x2="\${W-pad}" y2="\${gy}" stroke="var(--border-faint)"></line><text x="\${pad-6}" y="\${gy+3}" text-anchor="end" font-size="10" fill="var(--muted)">\${Math.round(max*f)}</text>\`;}).join("");
+  document.getElementById("chart").innerHTML=\`<svg viewBox="0 0 \${W} \${H}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="14-day feedback volume by sentiment">\${grid}\${bars}<line x1="\${divX}" y1="\${top}" x2="\${divX}" y2="\${base}" stroke="var(--border-medium)" stroke-dasharray="3 3"></line><text x="\${divX+6}" y="\${top+10}" font-size="10" fill="var(--muted)">last 7 days →</text><text x="\${pad}" y="\${H-6}" font-size="10" fill="var(--muted)">14 days ago</text><text x="\${W-pad}" y="\${H-6}" text-anchor="end" font-size="10" fill="var(--muted)">today</text></svg>\`;
+  document.getElementById("trendmeta").textContent=\`\${nf.format(S.totalItems)} items · peak \${max}/day\`;
+  document.getElementById("chartlegend").innerHTML=\`<span><span class="swatch" style="background:var(--bad-fg)"></span>Negative <b>\${nf.format(S.sentiment.negative||0)}</b></span><span><span class="swatch" style="background:var(--neu-fg)"></span>Neutral <b>\${nf.format(S.sentiment.neutral||0)}</b></span><span><span class="swatch" style="background:var(--ok-fg)"></span>Positive <b>\${nf.format(S.sentiment.positive||0)}</b></span>\`;
+}
+
+function renderAlerts(){
+  if(!S.alerts.length)return;
+  document.getElementById("alertsHead").style.display="";
+  document.getElementById("alerts").innerHTML=S.alerts.map(a=>\`<div class="alert"><span class="adot"></span><div><div class="atitle">\${esc(a.title)}</div><div class="adetail">\${esc(a.detail)}</div></div></div>\`).join("");
+}
+
 const recState={};
 function renderRecs(){
   document.getElementById("recs").innerHTML=S.topRecommendations.map(r=>{
     const st=recState[r.id]||r.status;
     const action=st!=="proposed"?\`<span class="badge">\${st}</span>\`:\`<span class="actions"><button class="accept" data-a="\${r.id}">Accept</button><button class="dismiss" data-d="\${r.id}">Dismiss</button></span>\`;
-    return \`<tr><td class="wrapcell">\${esc(r.problem)}</td><td class="wrapcell">\${esc(r.recommendation)}</td><td class="\${r.revenueRisk>0?"neg":""}">\${money(r.revenueRisk)}</td><td class="score">\${Math.round(r.confidence*100)}%</td><td>\${r.evidenceCount} items</td><td>\${action}</td></tr>\`;
+    return \`<tr><td class="wrapcell">\${esc(r.problem)}</td><td class="wrapcell">\${esc(r.recommendation)}</td><td class="\${r.revenueRisk>0?"neg":""}">\${money(r.revenueRisk)}</td><td class="score">\${Math.round(r.confidence*100)}%</td><td>\${nf.format(r.evidenceCount)} items</td><td>\${action}</td></tr>\`;
   }).join("");
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{recState[b.dataset.a]="accepted";renderRecs();});
   document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{recState[b.dataset.d]="dismissed";renderRecs();});
 }
 function renderOpps(){
+  document.getElementById("oppmeta").textContent=\`\${S.clusterCount} themes ranked by weighted impact\`;
   document.getElementById("opps").innerHTML=S.topOpportunities.map((o,i)=>{
-    const seg=o.affectedSegments?Object.entries(o.affectedSegments).map(([k,v])=>k+":"+v).join(" · "):"—";
-    return \`<tr><td class="rank">\${i+1}</td><td>\${esc(o.title)}</td><td><span class="pill \${kindPill(o.kind)}">\${o.kind}</span></td><td>\${o.itemCount}</td><td class="score">\${o.score}</td><td class="\${o.revenueAtRisk>0?"neg":""}">\${money(o.revenueAtRisk)}</td><td>\${seg}</td></tr>\`;
+    const seg=o.affectedSegments?Object.entries(o.affectedSegments).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+":"+v).join(" · "):"—";
+    const wow=o.wow==null?"—":\`<span class="wow up">▲ \${o.wow}%</span>\`;
+    return \`<tr><td class="rank">\${i+1}</td><td>\${esc(o.title)}</td><td><span class="pill \${kindPill(o.kind)}">\${o.kind.replace("_"," ")}</span></td><td>\${nf.format(o.recent)}</td><td>\${wow}</td><td class="score">\${o.score}</td><td class="\${o.revenueAtRisk>0?"neg":""}">\${money(o.revenueAtRisk)}</td><td>\${seg}</td></tr>\`;
   }).join("");
 }
 function renderFeed(){
@@ -186,13 +239,13 @@ function copilot(q){
   const terms=(q.toLowerCase().match(/[a-z]+/g)||[]).filter(t=>t.length>2&&!STOP.has(t));
   const scored=CORPUS.map(c=>{const hay=(c.message+" "+c.topic+" "+c.intent).toLowerCase();let s=0;for(const t of terms)if(hay.includes(t))s++;if(c.sentiment==="negative"&&(terms.includes("churn")||terms.includes("cancel")||terms.includes("pain")))s+=0.5;return{c,s};});
   scored.sort((a,b)=>b.s-a.s);
-  const hits=scored.filter(x=>x.s>0).slice(0,4).map(x=>x.c);
-  const pick=hits.length?hits:CORPUS.filter(c=>c.sentiment==="negative").slice(0,4);
+  const hits=scored.filter(x=>x.s>0).slice(0,5).map(x=>x.c);
+  const pick=hits.length?hits:CORPUS.filter(c=>c.sentiment==="negative").slice(0,5);
   const lines=["Top opportunities right now:"];
-  S.topOpportunities.slice(0,3).forEach(o=>lines.push(\`- \${o.title} (score \${o.score}, \${o.itemCount} reports, \${money(o.revenueAtRisk)} at risk)\`));
+  S.topOpportunities.slice(0,3).forEach(o=>lines.push(\`- \${o.title} (score \${o.score}, \${o.recent} reports this week, \${money(o.revenueAtRisk)} at risk)\`));
   lines.push("","Most relevant feedback for your question:");
   pick.forEach(c=>lines.push(\`- [\${c.id}] (\${c.source}, \${c.sentiment}) "\${c.message.slice(0,150)}"\`));
-  document.getElementById("answer").innerHTML=\`<div class="answer">\${esc(lines.join("\\n")).replace(/\\[([a-z0-9-]+)\\]/gi,'<span class="cite">[$1]</span>')}</div><p class="cites">Cited \${pick.length} feedback item(s) · grounded in real records.</p><p class="note">mock copilot: deterministic retrieval without LLM reasoning — the deployed app uses Claude tool-calling for full answers.</p>\`;
+  document.getElementById("answer").innerHTML=\`<div class="answer">\${esc(lines.join("\\n")).replace(/\\[([a-z0-9-]+)\\]/gi,'<span class="cite">[$1]</span>')}</div><p class="cites">Cited \${pick.length} feedback item(s) · retrieved from \${nf.format(S.itemsLast7d)} this week.</p><p class="note">mock copilot: deterministic retrieval without LLM reasoning — the deployed app uses Claude tool-calling for full answers.</p>\`;
 }
 const CHIPS=["Why is churn increasing?","What features should we build next?","Which complaints affect enterprise customers?","Summarize this week's pain points."];
 document.getElementById("chips").innerHTML=CHIPS.map(c=>\`<button class="chip">\${c}</button>\`).join("");
@@ -203,7 +256,7 @@ const tbtn=document.getElementById("theme");
 function applyTheme(t){document.documentElement.setAttribute("data-theme",t);tbtn.textContent=t==="dark"?"☾ Dark":"☀ Light";try{localStorage.setItem("acip-theme",t)}catch(e){}}
 tbtn.onclick=()=>applyTheme(document.documentElement.getAttribute("data-theme")==="light"?"dark":"light");
 try{applyTheme(localStorage.getItem("acip-theme")||"dark")}catch(e){applyTheme("dark")}
-renderTiles();renderRecs();renderOpps();renderFeed();copilot(document.getElementById("q").value);
+renderTiles();renderTrend();renderAlerts();renderRecs();renderOpps();renderFeed();copilot(document.getElementById("q").value);
 </script>
 </body>
 </html>`;

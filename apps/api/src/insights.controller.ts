@@ -91,6 +91,16 @@ export class InsightsController {
       .where(
         and(eq(feedbackItems.orgId, orgId), sql`${feedbackItems.ts} >= now() - interval '7 days'`),
       );
+    const [{ prior7d }] = await db
+      .select({ prior7d: sql<number>`count(*)::int` })
+      .from(feedbackItems)
+      .where(
+        and(
+          eq(feedbackItems.orgId, orgId),
+          sql`${feedbackItems.ts} >= now() - interval '14 days' AND ${feedbackItems.ts} < now() - interval '7 days'`,
+        ),
+      );
+    const wow = (a: number, b: number) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
     const sentiment = await db
       .select({ sentiment: enrichments.sentiment, count: sql<number>`count(*)::int` })
       .from(enrichments)
@@ -100,14 +110,51 @@ export class InsightsController {
       .select({ clusterCount: sql<number>`count(*)::int` })
       .from(clusters)
       .where(eq(clusters.orgId, orgId));
-    const [{ revenueAtRisk }] = await db
+    // Revenue at risk from enrichment, time-bucketed for a week-over-week delta.
+    const revBucket = async (clause: string) =>
+      Number(
+        (
+          (
+            await db.execute(
+              sql`SELECT coalesce(sum(en.revenue_risk), 0)::float AS v
+                  FROM enrichments en JOIN feedback_items fi ON fi.id = en.item_id
+                  WHERE en.org_id = ${orgId} AND ${sql.raw(clause)}`,
+            )
+          ).rows[0] as { v: number }
+        ).v,
+      );
+    const revenueAtRisk = await revBucket("fi.ts >= now() - interval '7 days'");
+    const revenuePrior = await revBucket(
+      "fi.ts >= now() - interval '14 days' AND fi.ts < now() - interval '7 days'",
+    );
+
+    // 14-day daily volume + sentiment split for the trend chart.
+    const trendRows = (
+      await db.execute(
+        sql`SELECT (13 - floor(extract(epoch from (now() - fi.ts)) / 86400))::int AS day,
+                   en.sentiment, count(*)::int AS count
+            FROM feedback_items fi LEFT JOIN enrichments en ON en.item_id = fi.id
+            WHERE fi.org_id = ${orgId} AND fi.ts >= now() - interval '14 days'
+            GROUP BY 1, 2`,
+      )
+    ).rows as { day: number; sentiment: string | null; count: number }[];
+    const trend = Array.from({ length: 14 }, (_, day) => ({
+      day,
+      count: 0,
+      negative: 0,
+      neutral: 0,
+      positive: 0,
+    }));
+    for (const r of trendRows) {
+      const b = trend[r.day];
+      if (!b) continue;
+      b.count += r.count;
+      if (r.sentiment && r.sentiment in b) (b as Record<string, number>)[r.sentiment] += r.count;
+    }
+
+    const oppRows = await db
       .select({
-        revenueAtRisk: sql<number>`coalesce(sum(${opportunities.revenueAtRisk}), 0)::float`,
-      })
-      .from(opportunities)
-      .where(eq(opportunities.orgId, orgId));
-    const topOpportunities = await db
-      .select({
+        clusterId: opportunities.clusterId,
         title: clusters.title,
         kind: clusters.kind,
         itemCount: clusters.itemCount,
@@ -119,7 +166,21 @@ export class InsightsController {
       .innerJoin(clusters, eq(opportunities.clusterId, clusters.id))
       .where(eq(opportunities.orgId, orgId))
       .orderBy(desc(opportunities.score))
-      .limit(5);
+      .limit(8);
+    const topOpportunities = await Promise.all(
+      oppRows.map(async (o) => {
+        const counts = (
+          await db.execute(
+            sql`SELECT
+                  count(*) FILTER (WHERE fi.ts >= now() - interval '7 days')::int AS recent,
+                  count(*) FILTER (WHERE fi.ts >= now() - interval '14 days' AND fi.ts < now() - interval '7 days')::int AS prior
+                FROM cluster_members cm JOIN feedback_items fi ON fi.id = cm.item_id
+                WHERE cm.cluster_id = ${o.clusterId}`,
+          )
+        ).rows[0] as { recent: number; prior: number };
+        return { ...o, recent: counts.recent, wow: wow(counts.recent, counts.prior) };
+      }),
+    );
     const topRecommendations = await db
       .select({
         id: recommendations.id,
@@ -163,9 +224,13 @@ export class InsightsController {
     return {
       totalItems,
       itemsLast7d: last7d,
+      itemsPrior7d: prior7d,
+      itemsWow: wow(last7d, prior7d),
       sentiment: Object.fromEntries(sentiment.map((s) => [s.sentiment, s.count])),
       clusterCount,
       revenueAtRisk,
+      revenueWow: wow(revenueAtRisk, revenuePrior),
+      trend,
       topOpportunities,
       topRecommendations,
       alerts: recentAlerts,

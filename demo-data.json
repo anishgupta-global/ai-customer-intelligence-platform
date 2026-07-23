@@ -1,350 +1,2033 @@
 {
   "summary": {
-    "totalItems": 14,
-    "itemsLast7d": 14,
-    "sentiment": { "negative": 9, "neutral": 2, "positive": 3 },
-    "clusterCount": 6,
-    "revenueAtRisk": 84600,
+    "totalItems": 1600,
+    "itemsLast7d": 1088,
+    "itemsPrior7d": 512,
+    "itemsWow": 113,
+    "sentiment": { "neutral": 565, "negative": 422, "positive": 101 },
+    "clusterCount": 14,
+    "revenueAtRisk": 8042641,
+    "revenueWow": 106,
+    "trend": [
+      { "day": 0, "count": 86, "negative": 25, "neutral": 51, "positive": 10 },
+      { "day": 1, "count": 76, "negative": 30, "neutral": 42, "positive": 4 },
+      { "day": 2, "count": 68, "negative": 28, "neutral": 36, "positive": 4 },
+      { "day": 3, "count": 63, "negative": 25, "neutral": 32, "positive": 6 },
+      { "day": 4, "count": 67, "negative": 18, "neutral": 44, "positive": 5 },
+      { "day": 5, "count": 81, "negative": 26, "neutral": 50, "positive": 5 },
+      { "day": 6, "count": 71, "negative": 33, "neutral": 32, "positive": 6 },
+      { "day": 7, "count": 154, "negative": 61, "neutral": 75, "positive": 18 },
+      { "day": 8, "count": 123, "negative": 52, "neutral": 55, "positive": 16 },
+      { "day": 9, "count": 109, "negative": 38, "neutral": 65, "positive": 6 },
+      { "day": 10, "count": 125, "negative": 52, "neutral": 61, "positive": 12 },
+      { "day": 11, "count": 195, "negative": 83, "neutral": 92, "positive": 20 },
+      { "day": 12, "count": 186, "negative": 68, "neutral": 102, "positive": 16 },
+      { "day": 13, "count": 196, "negative": 68, "neutral": 115, "positive": 13 }
+    ],
     "topOpportunities": [
       {
-        "id": "op-cl-1",
-        "clusterId": "cl-1",
-        "title": "checkout & payments",
-        "kind": "bug",
-        "itemCount": 4,
-        "score": 66.3,
-        "revenueAtRisk": 35700,
-        "affectedSegments": { "enterprise": 2, "smb": 2 },
-        "status": "open",
-        "updatedAt": "2026-07-23T15:16:31.619Z"
-      },
-      {
-        "id": "op-cl-4",
-        "clusterId": "cl-4",
         "title": "pricing",
         "kind": "pricing",
-        "itemCount": 2,
-        "score": 64.9,
-        "revenueAtRisk": 34500,
-        "affectedSegments": { "smb": 2 },
-        "status": "open",
-        "updatedAt": "2026-07-23T15:16:31.619Z"
+        "itemCount": 149,
+        "recent": 97,
+        "score": 80.3,
+        "wow": 87,
+        "revenueAtRisk": 4169760,
+        "affectedSegments": { "enterprise": 51, "smb": 98 }
       },
       {
-        "id": "op-cl-3",
-        "clusterId": "cl-3",
+        "title": "checkout & payments",
+        "kind": "other",
+        "itemCount": 184,
+        "recent": 135,
+        "score": 77.3,
+        "wow": 176,
+        "revenueAtRisk": 947140,
+        "affectedSegments": { "smb": 96, "unknown": 42, "enterprise": 46 }
+      },
+      {
+        "title": "performance & stability",
+        "kind": "ux",
+        "itemCount": 362,
+        "recent": 264,
+        "score": 77.1,
+        "wow": 169,
+        "revenueAtRisk": 1097325,
+        "affectedSegments": { "smb": 191, "unknown": 141, "enterprise": 30 }
+      },
+      {
         "title": "onboarding",
         "kind": "ux",
-        "itemCount": 2,
-        "score": 57.1,
-        "revenueAtRisk": 14400,
-        "affectedSegments": { "enterprise": 1, "unknown": 1 },
-        "status": "open",
-        "updatedAt": "2026-07-23T15:16:31.619Z"
+        "itemCount": 127,
+        "recent": 87,
+        "score": 75.1,
+        "wow": 118,
+        "revenueAtRisk": 929114,
+        "affectedSegments": { "smb": 41, "unknown": 34, "enterprise": 52 }
       },
       {
-        "id": "op-cl-5",
-        "clusterId": "cl-5",
-        "title": "performance & stability",
+        "title": "integrations & API",
+        "kind": "other",
+        "itemCount": 90,
+        "recent": 63,
+        "score": 70.5,
+        "wow": 133,
+        "revenueAtRisk": 393979,
+        "affectedSegments": { "smb": 39, "enterprise": 51 }
+      },
+      {
+        "title": "mobile app",
         "kind": "bug",
-        "itemCount": 1,
-        "score": 39.7,
-        "revenueAtRisk": 0,
-        "affectedSegments": { "unknown": 1 },
-        "status": "open",
-        "updatedAt": "2026-07-23T15:16:31.619Z"
+        "itemCount": 24,
+        "recent": 19,
+        "score": 68.4,
+        "wow": 280,
+        "revenueAtRisk": 19105,
+        "affectedSegments": { "unknown": 11, "smb": 13 }
       },
       {
-        "id": "op-cl-2",
-        "clusterId": "cl-2",
-        "title": "ui & design",
-        "kind": "feature_request",
-        "itemCount": 2,
-        "score": 28.5,
-        "revenueAtRisk": 0,
-        "affectedSegments": { "unknown": 2 },
-        "status": "open",
-        "updatedAt": "2026-07-23T15:16:31.619Z"
+        "title": "login & auth",
+        "kind": "other",
+        "itemCount": 92,
+        "recent": 55,
+        "score": 65.4,
+        "wow": 49,
+        "revenueAtRisk": 261133,
+        "affectedSegments": { "smb": 62, "enterprise": 30 }
       },
       {
-        "id": "op-cl-6",
-        "clusterId": "cl-6",
-        "title": "reporting & exports",
-        "kind": "praise",
-        "itemCount": 2,
-        "score": 28.5,
-        "revenueAtRisk": 0,
-        "affectedSegments": { "smb": 1, "unknown": 1 },
-        "status": "open",
-        "updatedAt": "2026-07-23T15:16:31.619Z"
+        "title": "support experience",
+        "kind": "other",
+        "itemCount": 76,
+        "recent": 43,
+        "score": 60.3,
+        "wow": 30,
+        "revenueAtRisk": 225085,
+        "affectedSegments": { "smb": 52, "enterprise": 18, "unknown": 6 }
       }
     ],
     "topRecommendations": [
       {
-        "id": "rec-cl-1",
-        "clusterId": "cl-1",
-        "clusterTitle": "checkout & payments",
-        "problem": "\"checkout & payments\" has 4 reports and is rising (40% week-over-week) with ~$35,700 ARR at risk.",
-        "rootCause": "reported failure in checkout & payments",
-        "affected": "enterprise customers (50% of reports)",
-        "recommendation": "Prioritize a fix for checkout & payments; add regression tests and monitor recurrence.",
-        "expectedImpact": "Retain the at-risk revenue and stop the negative trend.",
-        "confidence": 0.62,
-        "revenueRisk": 35700,
-        "evidenceCount": 4,
-        "status": "proposed"
-      },
-      {
-        "id": "rec-cl-4",
-        "clusterId": "cl-4",
+        "id": "rec-pricing",
         "clusterTitle": "pricing",
-        "problem": "\"pricing\" has 2 reports and is rising (40% week-over-week) with ~$34,500 ARR at risk.",
-        "affected": "smb customers (100% of reports)",
+        "problem": "\"pricing\" has 97 reports and is rising (87% week-over-week) with ~$4,169,760 ARR at risk.",
+        "affected": "smb customers (101% of reports)",
         "recommendation": "Investigate pricing with the affected accounts and define a corrective action.",
         "expectedImpact": "Retain the at-risk revenue and stop the negative trend.",
-        "confidence": 0.56,
-        "revenueRisk": 34500,
-        "evidenceCount": 2,
+        "confidence": 0.9,
+        "revenueRisk": 4169760,
+        "evidenceCount": 149,
         "status": "proposed"
       },
       {
-        "id": "rec-cl-3",
-        "clusterId": "cl-3",
+        "id": "rec-checkout-payments",
+        "clusterTitle": "checkout & payments",
+        "problem": "\"checkout & payments\" has 135 reports and is rising (176% week-over-week) with ~$947,140 ARR at risk.",
+        "rootCause": "reported failure in checkout & payments",
+        "affected": "smb customers (71% of reports)",
+        "recommendation": "Investigate checkout & payments with the affected accounts and define a corrective action.",
+        "expectedImpact": "Retain the at-risk revenue and stop the negative trend.",
+        "confidence": 0.9,
+        "revenueRisk": 947140,
+        "evidenceCount": 184,
+        "status": "proposed"
+      },
+      {
+        "id": "rec-performance-stability",
+        "clusterTitle": "performance & stability",
+        "problem": "\"performance & stability\" has 264 reports and is rising (169% week-over-week) with ~$1,097,325 ARR at risk.",
+        "rootCause": "reported failure in performance & stability",
+        "affected": "smb customers (72% of reports)",
+        "recommendation": "Investigate performance & stability with the affected accounts and define a corrective action.",
+        "expectedImpact": "Retain the at-risk revenue and stop the negative trend.",
+        "confidence": 0.9,
+        "revenueRisk": 1097325,
+        "evidenceCount": 362,
+        "status": "proposed"
+      },
+      {
+        "id": "rec-onboarding",
         "clusterTitle": "onboarding",
-        "problem": "\"onboarding\" has 2 reports and is rising (40% week-over-week) with ~$14,400 ARR at risk.",
-        "affected": "enterprise customers (50% of reports)",
+        "problem": "\"onboarding\" has 87 reports and is rising (118% week-over-week) with ~$929,114 ARR at risk.",
+        "rootCause": "reported failure in onboarding",
+        "affected": "enterprise customers (60% of reports)",
         "recommendation": "Investigate onboarding with the affected accounts and define a corrective action.",
         "expectedImpact": "Retain the at-risk revenue and stop the negative trend.",
-        "confidence": 0.56,
-        "revenueRisk": 14400,
-        "evidenceCount": 2,
+        "confidence": 0.9,
+        "revenueRisk": 929114,
+        "evidenceCount": 127,
         "status": "proposed"
       },
       {
-        "id": "rec-cl-2",
-        "clusterId": "cl-2",
-        "clusterTitle": "ui & design",
-        "problem": "\"ui & design\" has 2 reports and is rising (40% week-over-week).",
-        "affected": "unknown customers (100% of reports)",
-        "recommendation": "Scope and ship the most-requested variant of ui & design; validate with the reporting customers.",
-        "expectedImpact": "Reduce recurring complaint volume in this theme.",
-        "confidence": 0.56,
-        "revenueRisk": 0,
-        "evidenceCount": 2,
+        "id": "rec-integrations-API",
+        "clusterTitle": "integrations & API",
+        "problem": "\"integrations & API\" has 63 reports and is rising (133% week-over-week) with ~$393,979 ARR at risk.",
+        "rootCause": "reported failure in integrations & API",
+        "affected": "enterprise customers (81% of reports)",
+        "recommendation": "Investigate integrations & API with the affected accounts and define a corrective action.",
+        "expectedImpact": "Retain the at-risk revenue and stop the negative trend.",
+        "confidence": 0.9,
+        "revenueRisk": 393979,
+        "evidenceCount": 90,
         "status": "proposed"
       },
       {
-        "id": "rec-cl-6",
-        "clusterId": "cl-6",
-        "clusterTitle": "reporting & exports",
-        "problem": "\"reporting & exports\" has 2 reports and is rising (40% week-over-week).",
-        "affected": "smb customers (50% of reports)",
-        "recommendation": "Investigate reporting & exports with the affected accounts and define a corrective action.",
-        "expectedImpact": "Reduce recurring complaint volume in this theme.",
-        "confidence": 0.56,
-        "revenueRisk": 0,
-        "evidenceCount": 2,
+        "id": "rec-mobile-app",
+        "clusterTitle": "mobile app",
+        "problem": "\"mobile app\" has 19 reports and is rising (280% week-over-week) with ~$19,105 ARR at risk.",
+        "rootCause": "reported failure in mobile app",
+        "affected": "smb customers (68% of reports)",
+        "recommendation": "Prioritize a fix for mobile app; add regression tests and monitor recurrence.",
+        "expectedImpact": "Retain the at-risk revenue and stop the negative trend.",
+        "confidence": 0.9,
+        "revenueRisk": 19105,
+        "evidenceCount": 24,
         "status": "proposed"
       }
     ],
-    "alerts": [],
-    "recentItems": [
+    "alerts": [
       {
-        "id": "reddit-rd-7001",
-        "source": "reddit",
-        "message": "Export to CSV is missing in reports. Really need the ability to export data for our weekly board meeting.",
-        "ts": "2026-07-23T14:58:24.286Z",
-        "sentiment": "neutral",
-        "topic": "reporting & exports"
+        "id": "al-pricing",
+        "title": "Emerging: \"pricing\" +87% week-over-week",
+        "detail": "97 reports in the last 7 days vs 52 the week before.",
+        "firedAt": "2026-07-23T15:44:25.615Z"
       },
       {
-        "id": "gmail-gm-6001",
-        "source": "gmail",
-        "message": "We were charged twice this month. Please fix the billing issue and refund the duplicate invoice as soon as possible.",
-        "ts": "2026-07-23T14:58:24.286Z",
+        "id": "al-checkout-payments",
+        "title": "Emerging: \"checkout & payments\" +176% week-over-week",
+        "detail": "135 reports in the last 7 days vs 49 the week before.",
+        "firedAt": "2026-07-23T15:44:25.615Z"
+      },
+      {
+        "id": "al-performance-stability",
+        "title": "Emerging: \"performance & stability\" +169% week-over-week",
+        "detail": "264 reports in the last 7 days vs 98 the week before.",
+        "firedAt": "2026-07-23T15:44:25.615Z"
+      },
+      {
+        "id": "al-onboarding",
+        "title": "Emerging: \"onboarding\" +118% week-over-week",
+        "detail": "87 reports in the last 7 days vs 40 the week before.",
+        "firedAt": "2026-07-23T15:44:25.615Z"
+      }
+    ],
+    "recentItems": [
+      {
+        "id": "reddit-535",
+        "source": "reddit",
+        "message": "The API rate limits are too low for our integration.",
+        "sentiment": "neutral",
+        "topic": "integrations & API"
+      },
+      {
+        "id": "intercom-1445",
+        "source": "webhook",
+        "message": "Checkout fails with a PayPal timeout on order #20918, we lost the sale.",
         "sentiment": "negative",
         "topic": "checkout & payments"
       },
       {
-        "id": "webhook-wh-5001",
-        "source": "webhook",
-        "message": "Love the product, the new analytics dashboard is amazing and saves me hours every week. Thank you!",
-        "ts": "2026-07-23T14:58:24.286Z",
-        "sentiment": "positive",
-        "topic": "reporting & exports"
-      },
-      {
-        "id": "appstore-as-3003",
-        "source": "appstore",
-        "message": "The app crashes every time I open the reports tab after updating to 3.4. Cannot use it at all now.",
-        "ts": "2026-07-23T14:58:24.286Z",
+        "id": "intercom-723",
+        "source": "typeform",
+        "message": "Registration was frustrating and slow for new members.",
         "sentiment": "negative",
         "topic": "performance & stability"
       },
       {
-        "id": "zendesk-zd-1003",
-        "source": "zendesk",
-        "message": "Thinking about cancelling our subscription. The cost does not match the value anymore, pricing per seat is too expensive.",
-        "ts": "2026-07-23T14:58:24.286Z",
-        "sentiment": "negative",
-        "topic": "pricing"
-      },
-      {
-        "id": "intercom-ic-2003",
+        "id": "zendesk-541",
         "source": "intercom",
-        "message": "Your pricing is getting too expensive for what we use. If the next renewal goes up again we are switching to Flowmate.",
-        "ts": "2026-07-23T14:58:24.285Z",
-        "sentiment": "negative",
-        "topic": "pricing"
+        "message": "Please add SSO and 2FA for our whole team.",
+        "sentiment": "neutral",
+        "topic": "login & auth"
       },
       {
-        "id": "slack-sl-4002",
-        "source": "slack",
-        "message": "Another new user confused during signup — the invite teammates step is unclear and they almost gave up.",
-        "ts": "2026-07-23T14:58:24.285Z",
+        "id": "typeform-1036",
+        "source": "zendesk",
+        "message": "Support response time is too slow, we waited days.",
         "sentiment": "negative",
-        "topic": "onboarding"
+        "topic": "performance & stability"
       },
       {
-        "id": "slack-sl-4001",
-        "source": "slack",
-        "message": "Customer on the enterprise plan says onboarding is confusing, they got stuck at the workspace setup step and needed support.",
-        "ts": "2026-07-23T14:58:24.285Z",
+        "id": "googleplay-1199",
+        "source": "appstore",
+        "message": "The mobile app crashes on Android after the update.",
         "sentiment": "negative",
-        "topic": "onboarding"
+        "topic": "performance & stability"
+      },
+      {
+        "id": "webhook-341",
+        "source": "zendesk",
+        "message": "Billing charged the wrong amount on invoice INV-5238.",
+        "sentiment": "neutral",
+        "topic": "checkout & payments"
+      },
+      {
+        "id": "googleplay-184",
+        "source": "appstore",
+        "message": "The layout is cluttered and hard to navigate.",
+        "sentiment": "neutral",
+        "topic": "ui & design"
+      },
+      {
+        "id": "zendesk-1403",
+        "source": "appstore",
+        "message": "Performance has degraded badly, load times over 10s.",
+        "sentiment": "neutral",
+        "topic": "performance & stability"
+      },
+      {
+        "id": "zendesk-805",
+        "source": "zendesk",
+        "message": "Reminder emails never arrive on time.",
+        "sentiment": "neutral",
+        "topic": "notifications"
       }
     ]
   },
   "corpus": [
     {
-      "id": "zendesk-zd-1001",
-      "source": "zendesk",
-      "message": "Checkout keeps failing with a PayPal timeout error. Our finance team cannot complete purchases and we lost two orders today.",
-      "sentiment": "negative",
-      "topic": "checkout & payments",
-      "intent": "bug_report",
-      "segment": "enterprise",
-      "revenueRisk": 18000
-    },
-    {
-      "id": "zendesk-zd-1002",
-      "source": "zendesk",
-      "message": "PayPal payment times out at checkout every time since the last update. This is urgent, we process hundreds of orders.",
-      "sentiment": "neutral",
-      "topic": "checkout & payments",
-      "intent": "other",
-      "segment": "enterprise",
-      "revenueRisk": 0
-    },
-    {
-      "id": "intercom-ic-2001",
-      "source": "intercom",
-      "message": "Payment with PayPal times out during checkout, error appears after 30 seconds. Happening since version 3.4.",
-      "sentiment": "negative",
-      "topic": "checkout & payments",
-      "intent": "bug_report",
-      "segment": "smb",
-      "revenueRisk": 2700
-    },
-    {
-      "id": "appstore-as-3001",
-      "source": "appstore",
-      "message": "App is great but I really wish there was a dark mode. My eyes hurt at night. Please add dark mode!",
-      "sentiment": "positive",
-      "topic": "ui & design",
-      "intent": "feature_request",
-      "segment": "unknown",
-      "revenueRisk": 0
-    },
-    {
-      "id": "googleplay-gp-3002",
+      "id": "appstore-0",
       "source": "googleplay",
-      "message": "Would be great to have a dark mode theme option. Otherwise solid app.",
-      "sentiment": "positive",
-      "topic": "ui & design",
-      "intent": "feature_request",
-      "segment": "unknown",
-      "revenueRisk": 0
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
     },
     {
-      "id": "slack-sl-4001",
-      "source": "slack",
-      "message": "Customer on the enterprise plan says onboarding is confusing, they got stuck at the workspace setup step and needed support.",
-      "sentiment": "negative",
-      "topic": "onboarding",
-      "intent": "complaint",
-      "segment": "enterprise",
-      "revenueRisk": 14400
-    },
-    {
-      "id": "slack-sl-4002",
-      "source": "slack",
-      "message": "Another new user confused during signup — the invite teammates step is unclear and they almost gave up.",
-      "sentiment": "negative",
-      "topic": "onboarding",
-      "intent": "complaint",
-      "segment": "unknown",
-      "revenueRisk": 0
-    },
-    {
-      "id": "intercom-ic-2003",
+      "id": "intercom-6",
       "source": "intercom",
-      "message": "Your pricing is getting too expensive for what we use. If the next renewal goes up again we are switching to Flowmate.",
-      "sentiment": "negative",
-      "topic": "pricing",
-      "intent": "churn_risk",
-      "segment": "smb",
-      "revenueRisk": 12000
-    },
-    {
-      "id": "zendesk-zd-1003",
-      "source": "zendesk",
-      "message": "Thinking about cancelling our subscription. The cost does not match the value anymore, pricing per seat is too expensive.",
-      "sentiment": "negative",
-      "topic": "pricing",
-      "intent": "churn_risk",
-      "segment": "smb",
-      "revenueRisk": 22500
-    },
-    {
-      "id": "appstore-as-3003",
-      "source": "appstore",
-      "message": "The app crashes every time I open the reports tab after updating to 3.4. Cannot use it at all now.",
+      "message": "Registration was frustrating and slow for new members.",
       "sentiment": "negative",
       "topic": "performance & stability",
-      "intent": "bug_report",
-      "segment": "unknown",
-      "revenueRisk": 0
+      "intent": "complaint"
     },
     {
-      "id": "webhook-wh-5001",
-      "source": "webhook",
-      "message": "Love the product, the new analytics dashboard is amazing and saves me hours every week. Thank you!",
+      "id": "zendesk-14",
+      "source": "typeform",
+      "message": "Support response time is too slow, we waited days.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "webhook-23",
+      "source": "appstore",
+      "message": "Love the new analytics dashboard, it saves me hours every week!",
       "sentiment": "positive",
       "topic": "reporting & exports",
-      "intent": "praise",
-      "segment": "smb",
-      "revenueRisk": 0
+      "intent": "praise"
     },
     {
-      "id": "gmail-gm-6001",
-      "source": "gmail",
-      "message": "We were charged twice this month. Please fix the billing issue and refund the duplicate invoice as soon as possible.",
+      "id": "appstore-30",
+      "source": "zendesk",
+      "message": "The app is really slow to load the dashboard lately.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "zendesk-37",
+      "source": "appstore",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-43",
+      "source": "intercom",
+      "message": "We'll downgrade unless pricing comes down at renewal.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "intercom-49",
+      "source": "intercom",
+      "message": "Please add push notifications for new orders.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "feature_request"
+    },
+    {
+      "id": "webhook-59",
+      "source": "webhook",
+      "message": "Security review flagged missing audit permissions.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "feature_request"
+    },
+    {
+      "id": "intercom-66",
+      "source": "intercom",
+      "message": "Card payment keeps failing during checkout since v3.3.",
       "sentiment": "negative",
       "topic": "checkout & payments",
-      "intent": "complaint",
-      "segment": "smb",
-      "revenueRisk": 15000
+      "intent": "bug_report"
     },
     {
-      "id": "reddit-rd-7001",
-      "source": "reddit",
-      "message": "Export to CSV is missing in reports. Really need the ability to export data for our weekly board meeting.",
+      "id": "gmail-71",
+      "source": "intercom",
+      "message": "We were charged twice for order #77427 — please refund.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "complaint"
+    },
+    {
+      "id": "slack-76",
+      "source": "slack",
+      "message": "New user signup flow is unclear, our team almost gave up.",
+      "sentiment": "neutral",
+      "topic": "onboarding",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-82",
+      "source": "appstore",
+      "message": "iOS app is slow and drains battery quickly.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "gmail-93",
+      "source": "intercom",
+      "message": "Card payment keeps failing during checkout since v3.3.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "typeform-99",
+      "source": "typeform",
+      "message": "Support response time is too slow, we waited days.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "intercom-107",
+      "source": "zendesk",
+      "message": "Billing charged the wrong amount on invoice INV-3253.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-116",
+      "source": "webhook",
+      "message": "Need the ability to schedule report exports.",
       "sentiment": "neutral",
       "topic": "reporting & exports",
-      "intent": "feature_request",
-      "segment": "unknown",
-      "revenueRisk": 0
+      "intent": "feature_request"
+    },
+    {
+      "id": "zendesk-124",
+      "source": "reddit",
+      "message": "Renewal cost jumped again — we may cancel our subscription.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "webhook-131",
+      "source": "zendesk",
+      "message": "Payment was declined incorrectly at checkout for invoice INV-6718.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-136",
+      "source": "googleplay",
+      "message": "Constant lag and freezes on large accounts, unusable.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-144",
+      "source": "slack",
+      "message": "Getting started guide is missing steps, first login failed.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "bug_report"
+    },
+    {
+      "id": "intercom-151",
+      "source": "intercom",
+      "message": "The support agent was unhelpful, very frustrating.",
+      "sentiment": "negative",
+      "topic": "support experience",
+      "intent": "complaint"
+    },
+    {
+      "id": "intercom-158",
+      "source": "intercom",
+      "message": "Please add SSO and 2FA for our whole team.",
+      "sentiment": "neutral",
+      "topic": "login & auth",
+      "intent": "feature_request"
+    },
+    {
+      "id": "intercom-165",
+      "source": "intercom",
+      "message": "The notification digest is too noisy, need controls.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-171",
+      "source": "zendesk",
+      "message": "Login is broken, I get an error every time.",
+      "sentiment": "negative",
+      "topic": "login & auth",
+      "intent": "bug_report"
+    },
+    {
+      "id": "intercom-177",
+      "source": "slack",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "googleplay-184",
+      "source": "appstore",
+      "message": "The layout is cluttered and hard to navigate.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-193",
+      "source": "intercom",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "googleplay-198",
+      "source": "googleplay",
+      "message": "Great onboarding experience, very smooth and fast.",
+      "sentiment": "positive",
+      "topic": "onboarding",
+      "intent": "praise"
+    },
+    {
+      "id": "webhook-208",
+      "source": "webhook",
+      "message": "We were charged twice for order #91923 — please refund.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "complaint"
+    },
+    {
+      "id": "reddit-214",
+      "source": "reddit",
+      "message": "Sorting by date doesn't work in the list view.",
+      "sentiment": "neutral",
+      "topic": "search & filtering",
+      "intent": "other"
+    },
+    {
+      "id": "appstore-219",
+      "source": "googleplay",
+      "message": "The product is excellent and works perfectly for our team.",
+      "sentiment": "positive",
+      "topic": "general",
+      "intent": "praise"
+    },
+    {
+      "id": "typeform-228",
+      "source": "slack",
+      "message": "Onboarding is confusing, got stuck at the signup step.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "complaint"
+    },
+    {
+      "id": "typeform-234",
+      "source": "typeform",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "typeform-239",
+      "source": "slack",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "zendesk-250",
+      "source": "zendesk",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-256",
+      "source": "intercom",
+      "message": "Onboarding is confusing, got stuck at the signup step.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "complaint"
+    },
+    {
+      "id": "webhook-262",
+      "source": "reddit",
+      "message": "Please add a Zapier integration for our workflow.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "feature_request"
+    },
+    {
+      "id": "appstore-269",
+      "source": "googleplay",
+      "message": "Constant lag and freezes on large accounts, unusable.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "appstore-274",
+      "source": "reddit",
+      "message": "The interface design feels dated, needs a refresh.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-281",
+      "source": "slack",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "zendesk-287",
+      "source": "zendesk",
+      "message": "The notification digest is too noisy, need controls.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-296",
+      "source": "zendesk",
+      "message": "Renewal cost jumped again — we may cancel our subscription.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "zendesk-301",
+      "source": "intercom",
+      "message": "Card payment keeps failing during checkout since v3.4.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "reddit-309",
+      "source": "zendesk",
+      "message": "The API rate limits are too low for our integration.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-315",
+      "source": "intercom",
+      "message": "We'll downgrade unless pricing comes down at renewal.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "webhook-321",
+      "source": "appstore",
+      "message": "Great onboarding experience, very smooth and fast.",
+      "sentiment": "positive",
+      "topic": "onboarding",
+      "intent": "praise"
+    },
+    {
+      "id": "reddit-326",
+      "source": "reddit",
+      "message": "Pricing per seat is too expensive, considering switching to Streamline.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "zendesk-333",
+      "source": "zendesk",
+      "message": "Reminder emails never arrive on time.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-341",
+      "source": "zendesk",
+      "message": "Billing charged the wrong amount on invoice INV-5238.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-353",
+      "source": "appstore",
+      "message": "The mobile app crashes on Android after the update.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "bug_report"
+    },
+    {
+      "id": "appstore-359",
+      "source": "zendesk",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-368",
+      "source": "googleplay",
+      "message": "The app is really slow to load the dashboard lately.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "zendesk-374",
+      "source": "intercom",
+      "message": "Ticket queue takes forever, no updates.",
+      "sentiment": "neutral",
+      "topic": "support experience",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-380",
+      "source": "reddit",
+      "message": "The layout is cluttered and hard to navigate.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-386",
+      "source": "zendesk",
+      "message": "Billing charged the wrong amount on invoice INV-8615.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-395",
+      "source": "intercom",
+      "message": "Reminder emails never arrive on time.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-404",
+      "source": "gmail",
+      "message": "Checkout fails with a PayPal timeout on order #23138, we lost the sale.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "googleplay-412",
+      "source": "appstore",
+      "message": "The layout is cluttered and hard to navigate.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-423",
+      "source": "reddit",
+      "message": "Export to CSV is missing from reports, we need it weekly.",
+      "sentiment": "neutral",
+      "topic": "reporting & exports",
+      "intent": "feature_request"
+    },
+    {
+      "id": "zendesk-433",
+      "source": "typeform",
+      "message": "Ticket queue takes forever, no updates.",
+      "sentiment": "neutral",
+      "topic": "support experience",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-441",
+      "source": "googleplay",
+      "message": "Amazing update — the app feels much faster now.",
+      "sentiment": "positive",
+      "topic": "general",
+      "intent": "praise"
+    },
+    {
+      "id": "typeform-450",
+      "source": "webhook",
+      "message": "Need the ability to schedule report exports.",
+      "sentiment": "neutral",
+      "topic": "reporting & exports",
+      "intent": "feature_request"
+    },
+    {
+      "id": "appstore-456",
+      "source": "appstore",
+      "message": "iOS app is slow and drains battery quickly.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "reddit-462",
+      "source": "typeform",
+      "message": "Sorting by date doesn't work in the list view.",
+      "sentiment": "neutral",
+      "topic": "search & filtering",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-467",
+      "source": "intercom",
+      "message": "Onboarding is confusing, got stuck at the signup step.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "complaint"
+    },
+    {
+      "id": "appstore-472",
+      "source": "appstore",
+      "message": "The app is really slow to load the dashboard lately.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "reddit-481",
+      "source": "zendesk",
+      "message": "Integration with our data warehouse keeps failing.",
+      "sentiment": "negative",
+      "topic": "integrations & API",
+      "intent": "bug_report"
+    },
+    {
+      "id": "reddit-487",
+      "source": "typeform",
+      "message": "Please add a dark mode, the bright theme hurts at night.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "feature_request"
+    },
+    {
+      "id": "googleplay-494",
+      "source": "appstore",
+      "message": "Reports page crashes after updating to v3.5.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "bug_report"
+    },
+    {
+      "id": "googleplay-499",
+      "source": "googleplay",
+      "message": "The product is excellent and works perfectly for our team.",
+      "sentiment": "positive",
+      "topic": "general",
+      "intent": "praise"
+    },
+    {
+      "id": "typeform-508",
+      "source": "intercom",
+      "message": "Onboarding is confusing, got stuck at the signup step.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "complaint"
+    },
+    {
+      "id": "intercom-515",
+      "source": "zendesk",
+      "message": "The plan is too expensive for the value we get, thinking of leaving.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "zendesk-524",
+      "source": "intercom",
+      "message": "Cost per seat no longer matches the value, evaluating Flowmate.",
+      "sentiment": "neutral",
+      "topic": "pricing",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-531",
+      "source": "zendesk",
+      "message": "Please add SSO and 2FA for our whole team.",
+      "sentiment": "neutral",
+      "topic": "login & auth",
+      "intent": "feature_request"
+    },
+    {
+      "id": "zendesk-539",
+      "source": "intercom",
+      "message": "Checkout fails with a PayPal timeout on order #36192, we lost the sale.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "slack-546",
+      "source": "typeform",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "reddit-552",
+      "source": "reddit",
+      "message": "The plan is too expensive for the value we get, thinking of leaving.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "zendesk-560",
+      "source": "intercom",
+      "message": "Checkout fails with a PayPal timeout on order #43174, we lost the sale.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-569",
+      "source": "zendesk",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-574",
+      "source": "appstore",
+      "message": "Reports page crashes after updating to v3.3.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "bug_report"
+    },
+    {
+      "id": "webhook-582",
+      "source": "reddit",
+      "message": "Export to CSV is missing from reports, we need it weekly.",
+      "sentiment": "neutral",
+      "topic": "reporting & exports",
+      "intent": "feature_request"
+    },
+    {
+      "id": "intercom-588",
+      "source": "slack",
+      "message": "Getting started guide is missing steps, first login failed.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "bug_report"
+    },
+    {
+      "id": "typeform-596",
+      "source": "webhook",
+      "message": "Need the ability to schedule report exports.",
+      "sentiment": "neutral",
+      "topic": "reporting & exports",
+      "intent": "feature_request"
+    },
+    {
+      "id": "intercom-604",
+      "source": "intercom",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "gmail-611",
+      "source": "webhook",
+      "message": "PayPal checkout times out every time, this is costing us (Rui).",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-616",
+      "source": "appstore",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-622",
+      "source": "gmail",
+      "message": "Card payment keeps failing during checkout since v3.2.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "googleplay-628",
+      "source": "appstore",
+      "message": "The mobile app crashes on Android after the update.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "bug_report"
+    },
+    {
+      "id": "appstore-634",
+      "source": "googleplay",
+      "message": "Mobile app login fails on my phone every time.",
+      "sentiment": "negative",
+      "topic": "mobile app",
+      "intent": "bug_report"
+    },
+    {
+      "id": "reddit-640",
+      "source": "reddit",
+      "message": "The API rate limits are too low for our integration.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-646",
+      "source": "intercom",
+      "message": "Onboarding is confusing, got stuck at the signup step.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "complaint"
+    },
+    {
+      "id": "reddit-651",
+      "source": "zendesk",
+      "message": "The plan is too expensive for the value we get, thinking of leaving.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "webhook-659",
+      "source": "intercom",
+      "message": "PayPal checkout times out every time, this is costing us (Sven).",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-668",
+      "source": "webhook",
+      "message": "The product is excellent and works perfectly for our team.",
+      "sentiment": "positive",
+      "topic": "general",
+      "intent": "praise"
+    },
+    {
+      "id": "appstore-674",
+      "source": "zendesk",
+      "message": "Constant lag and freezes on large accounts, unusable.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-681",
+      "source": "appstore",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-690",
+      "source": "appstore",
+      "message": "The app is really slow to load the dashboard lately.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "googleplay-701",
+      "source": "appstore",
+      "message": "The product is excellent and works perfectly for our team.",
+      "sentiment": "positive",
+      "topic": "general",
+      "intent": "praise"
+    },
+    {
+      "id": "gmail-706",
+      "source": "intercom",
+      "message": "Checkout fails with a PayPal timeout on order #95506, we lost the sale.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "webhook-714",
+      "source": "intercom",
+      "message": "PayPal checkout times out every time, this is costing us (Sven).",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-723",
+      "source": "typeform",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "slack-730",
+      "source": "typeform",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "reddit-740",
+      "source": "webhook",
+      "message": "Please add a Zapier integration for our workflow.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "feature_request"
+    },
+    {
+      "id": "intercom-745",
+      "source": "intercom",
+      "message": "Card payment keeps failing during checkout since v3.5.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "googleplay-751",
+      "source": "reddit",
+      "message": "Would love to customize the dashboard buttons and theme.",
+      "sentiment": "positive",
+      "topic": "ui & design",
+      "intent": "praise"
+    },
+    {
+      "id": "typeform-759",
+      "source": "typeform",
+      "message": "Getting started guide is missing steps, first login failed.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-768",
+      "source": "reddit",
+      "message": "We'll downgrade unless pricing comes down at renewal.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "intercom-776",
+      "source": "reddit",
+      "message": "The plan is too expensive for the value we get, thinking of leaving.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "zendesk-782",
+      "source": "gmail",
+      "message": "Billing charged the wrong amount on invoice INV-3141.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "appstore-788",
+      "source": "typeform",
+      "message": "Would love to customize the dashboard buttons and theme.",
+      "sentiment": "positive",
+      "topic": "ui & design",
+      "intent": "praise"
+    },
+    {
+      "id": "webhook-794",
+      "source": "webhook",
+      "message": "Export to CSV is missing from reports, we need it weekly.",
+      "sentiment": "neutral",
+      "topic": "reporting & exports",
+      "intent": "feature_request"
+    },
+    {
+      "id": "zendesk-800",
+      "source": "zendesk",
+      "message": "Integration with our data warehouse keeps failing.",
+      "sentiment": "negative",
+      "topic": "integrations & API",
+      "intent": "bug_report"
+    },
+    {
+      "id": "typeform-807",
+      "source": "intercom",
+      "message": "Support response time is too slow, we waited days.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "googleplay-812",
+      "source": "googleplay",
+      "message": "The layout is cluttered and hard to navigate.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-819",
+      "source": "intercom",
+      "message": "Login is broken, I get an error every time.",
+      "sentiment": "negative",
+      "topic": "login & auth",
+      "intent": "bug_report"
+    },
+    {
+      "id": "reddit-825",
+      "source": "zendesk",
+      "message": "Renewal cost jumped again — we may cancel our subscription.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "zendesk-830",
+      "source": "zendesk",
+      "message": "Worried about data privacy after the recent change.",
+      "sentiment": "neutral",
+      "topic": "security & privacy",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-841",
+      "source": "reddit",
+      "message": "Please add a dark mode, the bright theme hurts at night.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "feature_request"
+    },
+    {
+      "id": "reddit-848",
+      "source": "appstore",
+      "message": "The interface design feels dated, needs a refresh.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-860",
+      "source": "intercom",
+      "message": "Password reset email never arrives.",
+      "sentiment": "neutral",
+      "topic": "login & auth",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-869",
+      "source": "webhook",
+      "message": "Need a webhook to sync with our CRM integration.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-874",
+      "source": "typeform",
+      "message": "Export to CSV is missing from reports, we need it weekly.",
+      "sentiment": "neutral",
+      "topic": "reporting & exports",
+      "intent": "feature_request"
+    },
+    {
+      "id": "intercom-884",
+      "source": "intercom",
+      "message": "The notification digest is too noisy, need controls.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "appstore-890",
+      "source": "googleplay",
+      "message": "Mobile app login fails on my phone every time.",
+      "sentiment": "negative",
+      "topic": "mobile app",
+      "intent": "bug_report"
+    },
+    {
+      "id": "reddit-895",
+      "source": "intercom",
+      "message": "Renewal cost jumped again — we may cancel our subscription.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "googleplay-903",
+      "source": "googleplay",
+      "message": "Reports page crashes after updating to v3.4.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-909",
+      "source": "gmail",
+      "message": "We were charged twice for order #61953 — please refund.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "complaint"
+    },
+    {
+      "id": "appstore-918",
+      "source": "googleplay",
+      "message": "Mobile app login fails on my phone every time.",
+      "sentiment": "negative",
+      "topic": "mobile app",
+      "intent": "bug_report"
+    },
+    {
+      "id": "typeform-924",
+      "source": "typeform",
+      "message": "The support agent was unhelpful, very frustrating.",
+      "sentiment": "negative",
+      "topic": "support experience",
+      "intent": "complaint"
+    },
+    {
+      "id": "webhook-931",
+      "source": "googleplay",
+      "message": "Fantastic support, they solved my issue in minutes. Thank you!",
+      "sentiment": "positive",
+      "topic": "support experience",
+      "intent": "praise"
+    },
+    {
+      "id": "reddit-939",
+      "source": "webhook",
+      "message": "The API rate limits are too low for our integration.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-946",
+      "source": "webhook",
+      "message": "Card payment keeps failing during checkout since v3.3.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "googleplay-951",
+      "source": "appstore",
+      "message": "Mobile app login fails on my phone every time.",
+      "sentiment": "negative",
+      "topic": "mobile app",
+      "intent": "bug_report"
+    },
+    {
+      "id": "googleplay-958",
+      "source": "typeform",
+      "message": "The interface design feels dated, needs a refresh.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-964",
+      "source": "appstore",
+      "message": "Would love to customize the dashboard buttons and theme.",
+      "sentiment": "positive",
+      "topic": "ui & design",
+      "intent": "praise"
+    },
+    {
+      "id": "intercom-971",
+      "source": "zendesk",
+      "message": "The notification digest is too noisy, need controls.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "appstore-978",
+      "source": "appstore",
+      "message": "Constant lag and freezes on large accounts, unusable.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "slack-984",
+      "source": "slack",
+      "message": "Getting started guide is missing steps, first login failed.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "bug_report"
+    },
+    {
+      "id": "webhook-989",
+      "source": "zendesk",
+      "message": "PayPal checkout times out every time, this is costing us (Clara).",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-1002",
+      "source": "zendesk",
+      "message": "The API rate limits are too low for our integration.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-1010",
+      "source": "typeform",
+      "message": "Search is slow and the results are irrelevant.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "zendesk-1022",
+      "source": "zendesk",
+      "message": "Please add a Zapier integration for our workflow.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "feature_request"
+    },
+    {
+      "id": "zendesk-1028",
+      "source": "intercom",
+      "message": "The notification digest is too noisy, need controls.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-1037",
+      "source": "intercom",
+      "message": "The notification digest is too noisy, need controls.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-1050",
+      "source": "appstore",
+      "message": "Constant lag and freezes on large accounts, unusable.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-1059",
+      "source": "webhook",
+      "message": "Export to CSV is missing from reports, we need it weekly.",
+      "sentiment": "neutral",
+      "topic": "reporting & exports",
+      "intent": "feature_request"
+    },
+    {
+      "id": "googleplay-1068",
+      "source": "googleplay",
+      "message": "The Android app freezes when opening reports.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-1075",
+      "source": "zendesk",
+      "message": "Login is broken, I get an error every time.",
+      "sentiment": "negative",
+      "topic": "login & auth",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-1083",
+      "source": "zendesk",
+      "message": "Email alerts are delayed by hours, we miss orders.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-1089",
+      "source": "reddit",
+      "message": "Search is slow and the results are irrelevant.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "intercom-1094",
+      "source": "zendesk",
+      "message": "Please add push notifications for new orders.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "feature_request"
+    },
+    {
+      "id": "intercom-1105",
+      "source": "zendesk",
+      "message": "Please add push notifications for new orders.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "feature_request"
+    },
+    {
+      "id": "webhook-1113",
+      "source": "webhook",
+      "message": "Integration with our data warehouse keeps failing.",
+      "sentiment": "negative",
+      "topic": "integrations & API",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-1123",
+      "source": "webhook",
+      "message": "Integration with our data warehouse keeps failing.",
+      "sentiment": "negative",
+      "topic": "integrations & API",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-1129",
+      "source": "zendesk",
+      "message": "Renewal cost jumped again — we may cancel our subscription.",
+      "sentiment": "negative",
+      "topic": "pricing",
+      "intent": "churn_risk"
+    },
+    {
+      "id": "webhook-1135",
+      "source": "googleplay",
+      "message": "Love the new analytics dashboard, it saves me hours every week!",
+      "sentiment": "positive",
+      "topic": "reporting & exports",
+      "intent": "praise"
+    },
+    {
+      "id": "intercom-1141",
+      "source": "intercom",
+      "message": "Onboarding is confusing, got stuck at the signup step.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "complaint"
+    },
+    {
+      "id": "intercom-1150",
+      "source": "intercom",
+      "message": "Two-factor authentication keeps locking us out.",
+      "sentiment": "neutral",
+      "topic": "login & auth",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-1156",
+      "source": "webhook",
+      "message": "Worried about data privacy after the recent change.",
+      "sentiment": "neutral",
+      "topic": "security & privacy",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-1163",
+      "source": "intercom",
+      "message": "Cost per seat no longer matches the value, evaluating Cortex.",
+      "sentiment": "neutral",
+      "topic": "pricing",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-1171",
+      "source": "intercom",
+      "message": "Card payment keeps failing during checkout since v3.5.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-1179",
+      "source": "intercom",
+      "message": "Login is broken, I get an error every time.",
+      "sentiment": "negative",
+      "topic": "login & auth",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-1186",
+      "source": "appstore",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "gmail-1193",
+      "source": "zendesk",
+      "message": "We were charged twice for order #64521 — please refund.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "complaint"
+    },
+    {
+      "id": "zendesk-1200",
+      "source": "zendesk",
+      "message": "Reports page crashes after updating to v3.2.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "bug_report"
+    },
+    {
+      "id": "appstore-1209",
+      "source": "zendesk",
+      "message": "Reports page crashes after updating to v3.5.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-1215",
+      "source": "zendesk",
+      "message": "Support response time is too slow, we waited days.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "zendesk-1222",
+      "source": "zendesk",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-1232",
+      "source": "intercom",
+      "message": "Please add SSO and 2FA for our whole team.",
+      "sentiment": "neutral",
+      "topic": "login & auth",
+      "intent": "feature_request"
+    },
+    {
+      "id": "webhook-1239",
+      "source": "webhook",
+      "message": "Card payment keeps failing during checkout since v3.4.",
+      "sentiment": "negative",
+      "topic": "checkout & payments",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-1246",
+      "source": "zendesk",
+      "message": "Please add push notifications for new orders.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "feature_request"
+    },
+    {
+      "id": "intercom-1253",
+      "source": "intercom",
+      "message": "Login is broken, I get an error every time.",
+      "sentiment": "negative",
+      "topic": "login & auth",
+      "intent": "bug_report"
+    },
+    {
+      "id": "gmail-1272",
+      "source": "intercom",
+      "message": "PayPal checkout times out every time, this is costing us (Priya).",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-1278",
+      "source": "slack",
+      "message": "Registration was frustrating and slow for new members.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "zendesk-1284",
+      "source": "zendesk",
+      "message": "Payment was declined incorrectly at checkout for invoice INV-5421.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "gmail-1294",
+      "source": "zendesk",
+      "message": "Billing charged the wrong amount on invoice INV-1573.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "slack-1301",
+      "source": "intercom",
+      "message": "Getting started guide is missing steps, first login failed.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "bug_report"
+    },
+    {
+      "id": "typeform-1307",
+      "source": "typeform",
+      "message": "Dashboard export to PDF would help our board meetings.",
+      "sentiment": "neutral",
+      "topic": "reporting & exports",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-1316",
+      "source": "webhook",
+      "message": "Need the ability to schedule report exports.",
+      "sentiment": "neutral",
+      "topic": "reporting & exports",
+      "intent": "feature_request"
+    },
+    {
+      "id": "gmail-1323",
+      "source": "zendesk",
+      "message": "Billing charged the wrong amount on invoice INV-4536.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-1329",
+      "source": "webhook",
+      "message": "The API rate limits are too low for our integration.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-1335",
+      "source": "reddit",
+      "message": "Integration with our data warehouse keeps failing.",
+      "sentiment": "negative",
+      "topic": "integrations & API",
+      "intent": "bug_report"
+    },
+    {
+      "id": "zendesk-1342",
+      "source": "intercom",
+      "message": "Help desk never followed up on our issue.",
+      "sentiment": "neutral",
+      "topic": "support experience",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-1348",
+      "source": "zendesk",
+      "message": "The notification digest is too noisy, need controls.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-1357",
+      "source": "reddit",
+      "message": "Can't find old records, search needs work.",
+      "sentiment": "neutral",
+      "topic": "search & filtering",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-1362",
+      "source": "googleplay",
+      "message": "The layout is cluttered and hard to navigate.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-1368",
+      "source": "slack",
+      "message": "Onboarding is confusing, got stuck at the signup step.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "complaint"
+    },
+    {
+      "id": "reddit-1376",
+      "source": "appstore",
+      "message": "Please add a dark mode, the bright theme hurts at night.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "feature_request"
+    },
+    {
+      "id": "typeform-1383",
+      "source": "googleplay",
+      "message": "The interface design feels dated, needs a refresh.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-1391",
+      "source": "slack",
+      "message": "Onboarding is confusing, got stuck at the signup step.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "complaint"
+    },
+    {
+      "id": "appstore-1398",
+      "source": "googleplay",
+      "message": "Constant lag and freezes on large accounts, unusable.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-1404",
+      "source": "gmail",
+      "message": "Payment was declined incorrectly at checkout for invoice INV-7891.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-1415",
+      "source": "googleplay",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "appstore-1420",
+      "source": "webhook",
+      "message": "The product is excellent and works perfectly for our team.",
+      "sentiment": "positive",
+      "topic": "general",
+      "intent": "praise"
+    },
+    {
+      "id": "zendesk-1427",
+      "source": "webhook",
+      "message": "Please add a Zapier integration for our workflow.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "feature_request"
+    },
+    {
+      "id": "googleplay-1434",
+      "source": "googleplay",
+      "message": "The app is really slow to load the dashboard lately.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "intercom-1442",
+      "source": "intercom",
+      "message": "The notification digest is too noisy, need controls.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-1450",
+      "source": "googleplay",
+      "message": "The interface design feels dated, needs a refresh.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "zendesk-1458",
+      "source": "zendesk",
+      "message": "Reminder emails never arrive on time.",
+      "sentiment": "neutral",
+      "topic": "notifications",
+      "intent": "other"
+    },
+    {
+      "id": "typeform-1468",
+      "source": "reddit",
+      "message": "Search is slow and the results are irrelevant.",
+      "sentiment": "negative",
+      "topic": "performance & stability",
+      "intent": "complaint"
+    },
+    {
+      "id": "intercom-1476",
+      "source": "intercom",
+      "message": "Login is broken, I get an error every time.",
+      "sentiment": "negative",
+      "topic": "login & auth",
+      "intent": "bug_report"
+    },
+    {
+      "id": "webhook-1485",
+      "source": "webhook",
+      "message": "Please add a Zapier integration for our workflow.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "feature_request"
+    },
+    {
+      "id": "typeform-1492",
+      "source": "typeform",
+      "message": "Please add a dark mode, the bright theme hurts at night.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "feature_request"
+    },
+    {
+      "id": "intercom-1498",
+      "source": "zendesk",
+      "message": "Cost per seat no longer matches the value, evaluating Northwind.",
+      "sentiment": "neutral",
+      "topic": "pricing",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-1504",
+      "source": "intercom",
+      "message": "Billing charged the wrong amount on invoice INV-3326.",
+      "sentiment": "neutral",
+      "topic": "checkout & payments",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-1510",
+      "source": "zendesk",
+      "message": "Constant lag and freezes on large accounts, unusable.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "reddit-1520",
+      "source": "zendesk",
+      "message": "Please add a Zapier integration for our workflow.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "feature_request"
+    },
+    {
+      "id": "reddit-1526",
+      "source": "webhook",
+      "message": "The API rate limits are too low for our integration.",
+      "sentiment": "neutral",
+      "topic": "integrations & API",
+      "intent": "other"
+    },
+    {
+      "id": "appstore-1535",
+      "source": "webhook",
+      "message": "Amazing update — the app feels much faster now.",
+      "sentiment": "positive",
+      "topic": "general",
+      "intent": "praise"
+    },
+    {
+      "id": "intercom-1547",
+      "source": "zendesk",
+      "message": "Two-factor authentication keeps locking us out.",
+      "sentiment": "neutral",
+      "topic": "login & auth",
+      "intent": "other"
+    },
+    {
+      "id": "appstore-1554",
+      "source": "googleplay",
+      "message": "The Android app freezes when opening reports.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "slack-1560",
+      "source": "typeform",
+      "message": "Getting started guide is missing steps, first login failed.",
+      "sentiment": "negative",
+      "topic": "onboarding",
+      "intent": "bug_report"
+    },
+    {
+      "id": "reddit-1567",
+      "source": "appstore",
+      "message": "The interface design feels dated, needs a refresh.",
+      "sentiment": "neutral",
+      "topic": "ui & design",
+      "intent": "other"
+    },
+    {
+      "id": "googleplay-1574",
+      "source": "appstore",
+      "message": "Performance has degraded badly, load times over 10s.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "webhook-1582",
+      "source": "googleplay",
+      "message": "Amazing update — the app feels much faster now.",
+      "sentiment": "positive",
+      "topic": "general",
+      "intent": "praise"
+    },
+    {
+      "id": "appstore-1587",
+      "source": "appstore",
+      "message": "The Android app freezes when opening reports.",
+      "sentiment": "neutral",
+      "topic": "performance & stability",
+      "intent": "other"
+    },
+    {
+      "id": "intercom-1596",
+      "source": "intercom",
+      "message": "Cost per seat no longer matches the value, evaluating Bergmann.",
+      "sentiment": "neutral",
+      "topic": "pricing",
+      "intent": "other"
     }
   ]
 }

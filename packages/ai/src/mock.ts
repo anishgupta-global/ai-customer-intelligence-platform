@@ -12,10 +12,18 @@ const QUESTION = /\?|how do i|how to|where can i/i;
 const TOPIC_MAP: [RegExp, string, string][] = [
   [/paypal|checkout|payment|card|billing|invoice|charge/i, "checkout & payments", "payments"],
   [/onboard|sign.?up|signup|register|getting started|first login/i, "onboarding", "onboarding"],
-  [/slow|crash|freez|lag|performance|load time/i, "performance & stability", "performance"],
-  [/price|pricing|expensive|cost|plan/i, "pricing", "billing"],
-  [/dark mode|theme|design|layout|font|button/i, "ui & design", "ui"],
-  [/export|report|csv|dashboard/i, "reporting & exports", "analytics"],
+  [/slow|crash|freez|lag|performance|load time|latency/i, "performance & stability", "performance"],
+  [/price|pricing|expensive|cost|per seat|per-seat|renewal/i, "pricing", "billing"],
+  [/dark mode|theme|design|layout|font|button|ui\b|interface/i, "ui & design", "ui"],
+  [/export|report|csv|dashboard|analytics/i, "reporting & exports", "analytics"],
+  // Extended coverage — appended so the entries above keep priority.
+  [/notification|email alert|push alert|reminder|digest/i, "notifications", "notifications"],
+  [/integrat|api\b|webhook|zapier|connect to|sync with/i, "integrations & API", "integrations"],
+  [/mobile|android|ios|app store|play store|phone/i, "mobile app", "mobile"],
+  [/login|log ?in|password|2fa|two.?factor|\bsso\b|authenticat/i, "login & auth", "auth"],
+  [/search|filter|sort|find (a|the|my)/i, "search & filtering", "search"],
+  [/support|response time|agent|help ?desk|ticket queue/i, "support experience", "support"],
+  [/security|privacy|gdpr|data breach|permission|compliance/i, "security & privacy", "security"],
 ];
 
 /**
