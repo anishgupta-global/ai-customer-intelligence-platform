@@ -21,20 +21,52 @@ function loadDotenv(): void {
 loadDotenv();
 
 const emptyToUndef = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+const optionalString = z.preprocess(emptyToUndef, z.string().optional());
 
 const EnvSchema = z.object({
   DATABASE_URL: z.string().default("postgres://postgres:postgres@localhost:5432/acip"),
   REDIS_URL: z.string().default("redis://localhost:6379"),
+
+  // LLM
   LLM_PROVIDER: z.enum(["mock", "anthropic", "openai"]).default("mock"),
-  ANTHROPIC_API_KEY: z.preprocess(emptyToUndef, z.string().optional()),
+  ANTHROPIC_API_KEY: optionalString,
   ANTHROPIC_MODEL: z.string().default("claude-haiku-4-5"),
-  OPENAI_API_KEY: z.preprocess(emptyToUndef, z.string().optional()),
+  /** Higher-reasoning tier used for recommendations + copilot. */
+  ANTHROPIC_SMART_MODEL: z.string().default("claude-sonnet-4-5"),
+  OPENAI_API_KEY: optionalString,
   OPENAI_MODEL: z.string().default("gpt-4o-mini"),
   EMBEDDINGS_PROVIDER: z.enum(["hash", "openai"]).default("hash"),
+
+  // API
   API_PORT: z.coerce.number().default(4000),
-  API_KEY: z.preprocess(emptyToUndef, z.string().optional()),
+  API_KEY: optionalString,
   DEFAULT_ORG_NAME: z.string().default("Demo Org"),
   LOG_LEVEL: z.string().default("info"),
+
+  // Automation cadence
+  SYNC_INTERVAL_MIN: z.coerce.number().default(5),
+  TREND_MIN_ITEMS: z.coerce.number().default(5),
+  TREND_MIN_VELOCITY: z.coerce.number().default(0.5),
+  RECOMMEND_TOP_N: z.coerce.number().default(10),
+  RECOMMEND_MIN_ITEMS: z.coerce.number().default(3),
+  DIGEST_CRON: z.string().default("0 8 * * 1"),
+
+  // Outbound notifications
+  SLACK_WEBHOOK_URL: optionalString,
+  SMTP_URL: optionalString,
+  DIGEST_FROM_EMAIL: z.string().default("digest@localhost"),
+  DIGEST_TO_EMAIL: optionalString,
+
+  // Exports
+  GITHUB_TOKEN: optionalString,
+  GITHUB_REPO: optionalString,
+  JIRA_BASE_URL: optionalString,
+  JIRA_EMAIL: optionalString,
+  JIRA_API_TOKEN: optionalString,
+  JIRA_PROJECT_KEY: optionalString,
+
+  // Copilot
+  COPILOT_MAX_TOOL_CALLS: z.coerce.number().default(5),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

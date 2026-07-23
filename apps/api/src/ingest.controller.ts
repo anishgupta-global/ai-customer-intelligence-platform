@@ -6,12 +6,13 @@ import {
   NotFoundException,
   Param,
   Post,
+  Req,
 } from "@nestjs/common";
 import { z } from "zod";
 import { NormalizedFeedbackSchema } from "@acip/core";
 import { getConnector } from "@acip/connectors";
-import { ensureDefaultOrg } from "@acip/db";
 import { getQueue, QUEUES } from "@acip/shared";
+import { orgIdOf, type AuthedRequest } from "./auth.guard";
 
 const IngestBatchSchema = z.object({
   items: z.array(NormalizedFeedbackSchema).min(1).max(1000),
@@ -22,12 +23,12 @@ export class IngestController {
   /** Programmatic batch ingestion — validated against the common schema, then queued. */
   @Post("items")
   @HttpCode(202)
-  async ingestItems(@Body() body: unknown) {
+  async ingestItems(@Req() req: AuthedRequest, @Body() body: unknown) {
     const parsed = IngestBatchSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException(parsed.error.flatten());
     }
-    const orgId = await ensureDefaultOrg();
+    const orgId = await orgIdOf(req);
     const queue = getQueue(QUEUES.normalize);
     await queue.addBulk(
       parsed.data.items.map((item) => ({ name: "normalize", data: { orgId, item } })),
@@ -38,7 +39,12 @@ export class IngestController {
   /** Universal inbound webhook: any platform that can POST JSON lands here. */
   @Post("webhook/:type")
   @HttpCode(202)
-  async webhook(@Param("type") type: string, @Body() body: unknown) {
+  async webhook(@Req() req: AuthedRequest, @Param("type") type: string, @Body() body: unknown) {
+    // Slack Events API handshake: echo the challenge back.
+    const challenge = (body as { type?: string; challenge?: string } | null) ?? {};
+    if (challenge.type === "url_verification" && challenge.challenge) {
+      return { challenge: challenge.challenge };
+    }
     const connector = getConnector(type);
     if (!connector?.parseWebhook) {
       throw new NotFoundException(`no webhook connector registered for "${type}"`);
@@ -49,9 +55,10 @@ export class IngestController {
       .filter((r) => r.success)
       .map((r) => (r as { success: true; data: z.infer<typeof NormalizedFeedbackSchema> }).data);
     if (items.length === 0) {
-      throw new BadRequestException("payload contained no parseable feedback items");
+      // 200, not 4xx: many platforms retry aggressively and disable failing webhooks.
+      return { accepted: 0, skipped: rawItems.length };
     }
-    const orgId = await ensureDefaultOrg();
+    const orgId = await orgIdOf(req);
     await getQueue(QUEUES.normalize).addBulk(
       items.map((item) => ({ name: "normalize", data: { orgId, item } })),
     );

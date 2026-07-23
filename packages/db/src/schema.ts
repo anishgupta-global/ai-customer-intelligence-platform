@@ -21,6 +21,40 @@ export const organizations = pgTable("organizations", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  name: text("name"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const memberships = pgTable(
+  "memberships",
+  {
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    role: text("role").notNull().default("viewer"),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
+);
+
+export const apiKeys = pgTable("api_keys", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orgId: uuid("org_id")
+    .notNull()
+    .references(() => organizations.id),
+  name: text("name").notNull(),
+  keyHash: text("key_hash").notNull().unique(),
+  scopes: text("scopes").array().notNull().default(["read", "ingest:write"]),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+});
+
 export const connectors = pgTable("connectors", {
   id: uuid("id").primaryKey().defaultRandom(),
   orgId: uuid("org_id")
@@ -29,9 +63,28 @@ export const connectors = pgTable("connectors", {
   type: text("type").notNull(),
   name: text("name").notNull(),
   config: jsonb("config").$type<Record<string, unknown>>().default({}),
+  cursor: jsonb("cursor").$type<Record<string, unknown>>(),
   status: text("status").notNull().default("active"),
+  lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const connectorRuns = pgTable(
+  "connector_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    connectorId: uuid("connector_id")
+      .notNull()
+      .references(() => connectors.id, { onDelete: "cascade" }),
+    orgId: uuid("org_id").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    status: text("status").notNull().default("running"),
+    itemsIn: integer("items_in").notNull().default(0),
+    error: text("error"),
+  },
+  (t) => [index("connector_runs_connector_idx").on(t.connectorId, t.startedAt)],
+);
 
 export const feedbackItems = pgTable(
   "feedback_items",
@@ -171,3 +224,63 @@ export const opportunities = pgTable(
   },
   (t) => [uniqueIndex("opportunities_cluster_uq").on(t.clusterId)],
 );
+
+export const recommendations = pgTable(
+  "recommendations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    opportunityId: uuid("opportunity_id")
+      .notNull()
+      .references(() => opportunities.id, { onDelete: "cascade" }),
+    clusterId: uuid("cluster_id").notNull(),
+    problem: text("problem").notNull(),
+    rootCause: text("root_cause"),
+    affected: text("affected"),
+    revenueRisk: doublePrecision("revenue_risk").notNull().default(0),
+    recommendation: text("recommendation").notNull(),
+    expectedImpact: text("expected_impact"),
+    confidence: real("confidence").notNull(),
+    /** Grounding contract: every recommendation links to the feedback items behind it. */
+    evidenceItemIds: uuid("evidence_item_ids").array().notNull(),
+    status: text("status").notNull().default("proposed"),
+    externalRefs: jsonb("external_refs").$type<Record<string, string>>().default({}),
+    model: text("model").notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("recommendations_opportunity_uq").on(t.opportunityId)],
+);
+
+export const alerts = pgTable(
+  "alerts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id),
+    kind: text("kind").notNull(),
+    clusterId: uuid("cluster_id"),
+    title: text("title").notNull(),
+    detail: text("detail"),
+    payload: jsonb("payload").$type<Record<string, unknown>>(),
+    firedAt: timestamp("fired_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [index("alerts_org_fired_idx").on(t.orgId, t.firedAt)],
+);
+
+export const digests = pgTable("digests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orgId: uuid("org_id")
+    .notNull()
+    .references(() => organizations.id),
+  kind: text("kind").notNull().default("weekly"),
+  content: jsonb("content").$type<Record<string, unknown>>().notNull(),
+  markdown: text("markdown").notNull(),
+  channels: text("channels").array().notNull().default([]),
+  sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+});

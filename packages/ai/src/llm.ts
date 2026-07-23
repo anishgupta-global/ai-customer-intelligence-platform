@@ -19,7 +19,14 @@ function extractJson(text: string): unknown {
   return JSON.parse(stripped.slice(start, end + 1));
 }
 
-async function anthropicJson(system: string, user: string): Promise<LlmJsonResult> {
+export type LlmTier = "cheap" | "smart";
+
+function anthropicModel(tier: LlmTier): string {
+  return tier === "smart" ? env.ANTHROPIC_SMART_MODEL : env.ANTHROPIC_MODEL;
+}
+
+async function anthropicJson(system: string, user: string, tier: LlmTier): Promise<LlmJsonResult> {
+  const model = anthropicModel(tier);
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -28,7 +35,7 @@ async function anthropicJson(system: string, user: string): Promise<LlmJsonResul
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: env.ANTHROPIC_MODEL,
+      model,
       max_tokens: 1024,
       system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: user }],
@@ -42,7 +49,7 @@ async function anthropicJson(system: string, user: string): Promise<LlmJsonResul
   const text = data.content.find((c) => c.type === "text")?.text ?? "";
   return {
     json: extractJson(text),
-    model: env.ANTHROPIC_MODEL,
+    model,
     usage: data.usage
       ? { inputTokens: data.usage.input_tokens, outputTokens: data.usage.output_tokens }
       : undefined,
@@ -82,10 +89,21 @@ async function openaiJson(system: string, user: string): Promise<LlmJsonResult> 
 /**
  * Provider-agnostic "complete to JSON" call. Providers are selected by env,
  * with one repair retry on malformed output before the job-level retry kicks in.
+ * tier="smart" routes to the higher-reasoning model (recommendations, copilot).
  */
-export async function completeJson(system: string, user: string): Promise<LlmJsonResult> {
+export async function completeJson(
+  system: string,
+  user: string,
+  opts: { tier?: LlmTier } = {},
+): Promise<LlmJsonResult> {
   const provider = env.LLM_PROVIDER;
-  const call = provider === "anthropic" ? anthropicJson : provider === "openai" ? openaiJson : null;
+  const tier = opts.tier ?? "cheap";
+  const call =
+    provider === "anthropic"
+      ? (s: string, u: string) => anthropicJson(s, u, tier)
+      : provider === "openai"
+        ? openaiJson
+        : null;
   if (!call) throw new Error(`completeJson called with non-API provider "${provider}"`);
   try {
     return await call(system, user);

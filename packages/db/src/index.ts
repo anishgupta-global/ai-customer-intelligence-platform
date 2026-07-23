@@ -3,7 +3,11 @@ export * from "./org";
 export * as schema from "./schema";
 export {
   organizations,
+  users,
+  memberships,
+  apiKeys,
   connectors,
+  connectorRuns,
   feedbackItems,
   enrichments,
   embeddings,
@@ -11,4 +15,7 @@ export {
   clusterMembers,
   scoringConfigs,
   opportunities,
+  recommendations,
+  alerts,
+  digests,
 } from "./schema";

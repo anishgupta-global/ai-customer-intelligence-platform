@@ -1,14 +1,26 @@
 import { Queue, Worker, type Processor, type JobsOptions } from "bullmq";
 import IORedis from "ioredis";
 import { env } from "./env";
+import { logger } from "./logger";
 
-/** Pipeline stages. Each stage consumes its queue and enqueues the next. */
+/** Without an error listener, one failed Redis connection crashes the process. */
+function makeConnection(): IORedis {
+  const conn = new IORedis(env.REDIS_URL, { maxRetriesPerRequest: null });
+  conn.on("error", (err) => logger.warn({ err: err.message }, "redis connection error"));
+  return conn;
+}
+
+/** Pipeline stages + scheduled automation. Each stage consumes its queue and enqueues the next. */
 export const QUEUES = {
   normalize: "normalize",
   enrich: "enrich",
   embed: "embed",
   cluster: "cluster",
   score: "score",
+  sync: "sync",
+  trend: "trend",
+  recommend: "recommend",
+  digest: "digest",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -23,7 +35,7 @@ export const DEFAULT_JOB_OPTS: JobsOptions = {
 let sharedConnection: IORedis | undefined;
 function connection(): IORedis {
   if (!sharedConnection) {
-    sharedConnection = new IORedis(env.REDIS_URL, { maxRetriesPerRequest: null });
+    sharedConnection = makeConnection();
   }
   return sharedConnection;
 }
@@ -46,7 +58,7 @@ export function createWorker<T = unknown>(
   concurrency = 5,
 ): Worker<T> {
   return new Worker<T>(name, processor, {
-    connection: new IORedis(env.REDIS_URL, { maxRetriesPerRequest: null }),
+    connection: makeConnection(),
     concurrency,
   });
 }

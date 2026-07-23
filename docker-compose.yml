@@ -26,5 +26,45 @@ services:
       timeout: 3s
       retries: 10
 
+  # Full-stack containers: docker compose --profile app up --build
+  api:
+    profiles: ["app"]
+    build: .
+    command: ["node", "apps/api/dist/main.js"]
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/acip
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    profiles: ["app"]
+    build: .
+    command: ["node", "apps/worker/dist/index.js"]
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/acip
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    profiles: ["app"]
+    build: .
+    command: ["pnpm", "--filter", "@acip/web", "start"]
+    environment:
+      NEXT_PUBLIC_API_URL: http://api:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
 volumes:
   pgdata:

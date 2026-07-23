@@ -16,6 +16,24 @@ interface Summary {
     revenueAtRisk: number;
     affectedSegments: Record<string, number> | null;
   }[];
+  topRecommendations: {
+    id: string;
+    problem: string;
+    recommendation: string;
+    confidence: number;
+    revenueRisk: number;
+    status: string;
+    evidenceCount: number;
+  }[];
+  alerts: { id: string; title: string; detail: string | null; firedAt: string }[];
+  recentItems: {
+    id: string;
+    source: string;
+    message: string;
+    ts: string;
+    sentiment: string | null;
+    topic: string | null;
+  }[];
 }
 
 async function getSummary(): Promise<Summary | null> {
@@ -30,8 +48,9 @@ async function getSummary(): Promise<Summary | null> {
   }
 }
 
-const money = (v: number) =>
-  v >= 1000 ? `$${Math.round(v / 1000)}k` : `$${Math.round(v)}`;
+const money = (v: number) => (v >= 1000 ? `$${Math.round(v / 1000)}k` : `$${Math.round(v)}`);
+const sentimentClass = (s: string | null) =>
+  s === "positive" ? "pos" : s === "negative" ? "neg" : "neu";
 
 export default async function Dashboard() {
   const summary = await getSummary();
@@ -70,19 +89,67 @@ export default async function Dashboard() {
               <div className="label">Revenue at risk</div>
               <div className="value neg">{money(summary.revenueAtRisk)}</div>
             </div>
-          </div>
-
-          <h2>Sentiment</h2>
-          <div className="tiles">
             {(["positive", "neutral", "negative"] as const).map((s) => (
               <div className="tile" key={s}>
                 <div className="label">{s}</div>
-                <div className={`value ${s === "positive" ? "pos" : s === "negative" ? "neg" : "neu"}`}>
-                  {summary.sentiment[s] ?? 0}
-                </div>
+                <div className={`value ${sentimentClass(s)}`}>{summary.sentiment[s] ?? 0}</div>
               </div>
             ))}
           </div>
+
+          {summary.alerts.length > 0 && (
+            <>
+              <h2>🚨 Alerts</h2>
+              <div className="tablewrap">
+                <table>
+                  <tbody>
+                    {summary.alerts.map((a) => (
+                      <tr key={a.id}>
+                        <td className="neg">{a.title}</td>
+                        <td>{a.detail}</td>
+                        <td>{new Date(a.firedAt).toLocaleDateString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          <h2>Recommendations</h2>
+          {summary.topRecommendations.length === 0 ? (
+            <div className="empty">
+              No recommendations yet — they are generated automatically once themes accumulate
+              enough evidence (or trigger via <code>POST /v1/admin/jobs/recommend</code>).
+            </div>
+          ) : (
+            <div className="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Problem</th>
+                    <th>Recommendation</th>
+                    <th>Risk</th>
+                    <th>Confidence</th>
+                    <th>Evidence</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {summary.topRecommendations.map((r) => (
+                    <tr key={r.id}>
+                      <td style={{ whiteSpace: "normal", minWidth: 220 }}>{r.problem}</td>
+                      <td style={{ whiteSpace: "normal", minWidth: 220 }}>{r.recommendation}</td>
+                      <td className={r.revenueRisk > 0 ? "neg" : ""}>{money(r.revenueRisk)}</td>
+                      <td className="score">{Math.round(r.confidence * 100)}%</td>
+                      <td>{r.evidenceCount} items</td>
+                      <td>{r.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           <h2>Top opportunities</h2>
           {summary.topOpportunities.length === 0 ? (
@@ -126,6 +193,30 @@ export default async function Dashboard() {
               </table>
             </div>
           )}
+
+          <h2>Latest feedback</h2>
+          <div className="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th>Message</th>
+                  <th>Topic</th>
+                  <th>Sentiment</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.recentItems.map((i) => (
+                  <tr key={i.id}>
+                    <td>{i.source}</td>
+                    <td style={{ whiteSpace: "normal", minWidth: 320 }}>{i.message}</td>
+                    <td>{i.topic ?? "—"}</td>
+                    <td className={sentimentClass(i.sentiment)}>{i.sentiment ?? "pending"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </main>
