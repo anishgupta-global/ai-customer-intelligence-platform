@@ -2,7 +2,7 @@
 
 **Autonomous customer-feedback intelligence for product teams.** Feedback flows in from any channel; within seconds each item is understood by AI (intent, sentiment, severity, root cause, revenue risk — with per-field explanations), deduplicated, clustered into themes, and scored into a ranked list of product opportunities. No CSV uploads, no manual tagging.
 
-[![CI](https://github.com/OWNER/ai-customer-intelligence-platform/actions/workflows/ci.yml/badge.svg)](../../actions)
+[![CI](https://github.com/anishgupta-global/ai-customer-intelligence-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/anishgupta-global/ai-customer-intelligence-platform/actions)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![Status](https://img.shields.io/badge/status-v0.1_alpha-orange)
 
@@ -20,7 +20,7 @@ flowchart LR
 ## Quickstart (5 minutes, no API keys needed)
 
 ```bash
-git clone https://github.com/OWNER/ai-customer-intelligence-platform.git
+git clone https://github.com/anishgupta-global/ai-customer-intelligence-platform.git
 cd ai-customer-intelligence-platform
 cp .env.example .env
 
