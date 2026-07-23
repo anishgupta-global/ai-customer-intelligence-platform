@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { and, eq } from "drizzle-orm";
+import assert from "node:assert/strict";
 import type { Job } from "bullmq";
+import { eq } from "drizzle-orm";
 import { clusters, db, ensureDefaultOrg, feedbackItems, opportunities, pool } from "@acip/db";
 import {
   processCluster,
@@ -11,73 +11,83 @@ import {
 } from "./pipeline";
 
 /**
- * Full-pipeline integration test against a real Postgres (+pgvector) and the
- * mock LLM provider. Runs only when RUN_INTEGRATION=1 with LLM_PROVIDER=mock,
- * so `pnpm test` stays offline and fast; CI runs it with DB services.
+ * Full-pipeline integration test against a real Postgres (+pgvector) using the
+ * mock LLM provider. Run with RUN_INTEGRATION=1 (see the `integration` CI job);
+ * otherwise it skips so it never runs in the offline unit-test path.
  *
  * It drives the stages directly (no Redis) to assert the data contract:
  * ingest → dedup → enrich → embed → cluster → score → opportunity.
+ * Uses tsx + node:assert rather than vitest to load drizzle-orm exactly the way
+ * the running app does.
  */
-const run = process.env.RUN_INTEGRATION === "1";
+async function drive(orgId: string, item: Record<string, unknown>): Promise<string> {
+  const norm = (await processNormalize({ data: { orgId, item } } as Job)) as string;
+  if (!norm.startsWith("normalized:")) return norm;
+  const id = norm.split(":")[1];
+  await processEnrich({ data: { itemId: id, orgId } } as Job);
+  await processEmbed({ data: { itemId: id, orgId } } as Job);
+  await processCluster({ data: { itemId: id, orgId } } as Job);
+  return id;
+}
 
-describe.skipIf(!run)("pipeline (integration)", () => {
-  let orgId: string;
+async function main() {
+  if (process.env.RUN_INTEGRATION !== "1") {
+    console.log("integration test skipped (set RUN_INTEGRATION=1 to run)");
+    return;
+  }
 
-  const drive = async (item: Record<string, unknown>) => {
-    const norm = (await processNormalize({ data: { orgId, item } } as Job)) as string;
-    if (!norm.startsWith("normalized:")) return norm;
-    const id = norm.split(":")[1];
-    await processEnrich({ data: { itemId: id, orgId } } as Job);
-    await processEmbed({ data: { itemId: id, orgId } } as Job);
-    await processCluster({ data: { itemId: id, orgId } } as Job);
-    return id;
-  };
+  const orgId = await ensureDefaultOrg();
+  const stamp = Date.now();
 
-  beforeAll(async () => {
-    orgId = await ensureDefaultOrg();
+  // 1. Similar feedback clusters and scores into an opportunity.
+  await drive(orgId, {
+    source: "itest",
+    externalId: `it-${stamp}-1`,
+    company: { plan: "enterprise", arr: 100000 },
+    message: "Checkout fails with a PayPal timeout error at payment.",
+  });
+  await drive(orgId, {
+    source: "itest",
+    externalId: `it-${stamp}-2`,
+    company: { plan: "enterprise", arr: 100000 },
+    message: "PayPal payment times out during checkout every time.",
   });
 
-  afterAll(async () => {
+  const cs = await db.select().from(clusters).where(eq(clusters.orgId, orgId));
+  assert.ok(cs.length > 0, "expected at least one cluster");
+  for (const c of cs) await processScore({ data: { clusterId: c.id, orgId } } as Job);
+
+  const opps = await db.select().from(opportunities).where(eq(opportunities.orgId, orgId));
+  assert.ok(opps.length > 0, "expected at least one opportunity");
+  assert.ok(
+    opps.some((o) => o.score > 0),
+    "expected an opportunity with a positive score",
+  );
+
+  // 2. Identical content is deduplicated without a second enrichment.
+  const msg = "This exact message is a duplicate for dedup testing.";
+  await drive(orgId, { source: "itest", externalId: `dup-${stamp}-a`, message: msg });
+  const second = await processNormalize({
+    data: { orgId, item: { source: "itest", externalId: `dup-${stamp}-b`, message: msg } },
+  } as Job);
+  assert.equal(second, "deduped:content", "identical content should dedupe");
+  const [dupRow] = await db
+    .select()
+    .from(feedbackItems)
+    .where(eq(feedbackItems.externalId, `dup-${stamp}-b`))
+    .limit(1);
+  assert.equal(dupRow?.status, "duplicate", "duplicate should be marked");
+
+  console.log(`integration OK — clusters:${cs.length} opportunities:${opps.length}`);
+}
+
+main()
+  .then(async () => {
     await pool.end();
+    process.exit(0);
+  })
+  .catch(async (err) => {
+    console.error("integration FAILED:", err);
+    await pool.end().catch(() => {});
+    process.exit(1);
   });
-
-  it("ingests, enriches, clusters and scores similar feedback into one opportunity", async () => {
-    const base = { source: "itest", company: { plan: "enterprise", arr: 100000 } };
-    await drive({
-      ...base,
-      externalId: `it-${Date.now()}-1`,
-      message: "Checkout fails with a PayPal timeout error at payment.",
-    });
-    await drive({
-      ...base,
-      externalId: `it-${Date.now()}-2`,
-      message: "PayPal payment times out during checkout every time.",
-    });
-
-    // score is debounced in prod; call it directly here.
-    const members = await db.select().from(clusters).where(eq(clusters.orgId, orgId));
-    expect(members.length).toBeGreaterThan(0);
-    for (const c of members) await processScore({ data: { clusterId: c.id, orgId } } as Job);
-
-    const opps = await db.select().from(opportunities).where(eq(opportunities.orgId, orgId));
-    expect(opps.length).toBeGreaterThan(0);
-    expect(opps.some((o) => o.score > 0)).toBe(true);
-  });
-
-  it("deduplicates identical content without a second enrichment", async () => {
-    const msg = "This exact message is a duplicate for dedup testing.";
-    const ext1 = `dup-${Date.now()}-a`;
-    const ext2 = `dup-${Date.now()}-b`;
-    await drive({ source: "itest", externalId: ext1, message: msg });
-    const second = await processNormalize({
-      data: { orgId, item: { source: "itest", externalId: ext2, message: msg } },
-    } as Job);
-    expect(second).toBe("deduped:content");
-    const [row] = await db
-      .select()
-      .from(feedbackItems)
-      .where(and(eq(feedbackItems.orgId, orgId), eq(feedbackItems.externalId, ext2)))
-      .limit(1);
-    expect(row?.status).toBe("duplicate");
-  });
-});
