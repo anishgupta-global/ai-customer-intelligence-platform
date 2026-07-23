@@ -243,10 +243,11 @@ export async function processCluster(job: Job<ItemJob>): Promise<string> {
 
   // Debounce scoring: a deterministic delayed jobId collapses a burst of new
   // members for the same cluster into a single rescore instead of one per item.
+  // BullMQ custom job IDs may not contain ":" — use a hyphen separator.
   await getQueue(QUEUES.score).add(
     "score",
     { clusterId, orgId },
-    { jobId: `score:${clusterId}`, delay: 5000 },
+    { jobId: `score-${clusterId}`, delay: 5000 },
   );
   return `clustered:${itemId}→${clusterId}`;
 }
