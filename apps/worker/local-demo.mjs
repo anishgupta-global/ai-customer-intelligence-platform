@@ -22,7 +22,8 @@ const sample = JSON.parse(
 ).items;
 
 const cosine = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
-const hashOf = (msg) => createHash("sha256").update(msg.trim().toLowerCase()).digest("hex").slice(0, 32);
+const hashOf = (msg) =>
+  createHash("sha256").update(msg.trim().toLowerCase()).digest("hex").slice(0, 32);
 
 const items = [];
 const clusters = [];
@@ -69,7 +70,8 @@ function scoreClusters() {
     .map((c) => {
       const es = c.members.map((m) => m.enrichment);
       const segments = {};
-      for (const e of es) segments[e.segment ?? "unknown"] = (segments[e.segment ?? "unknown"] ?? 0) + 1;
+      for (const e of es)
+        segments[e.segment ?? "unknown"] = (segments[e.segment ?? "unknown"] ?? 0) + 1;
       const revenueAtRisk = es.reduce((s, e) => s + (e.revenueRisk ?? 0), 0);
       const signals = {
         frequency: c.members.length,
@@ -78,7 +80,9 @@ function scoreClusters() {
         severity: avg(es.map((e) => LEVEL[e.severity] ?? 0.25)),
         urgency: avg(es.map((e) => LEVEL[e.urgency] ?? 0.25)),
         confidence: avg(es.map((e) => e.confidence)),
-        businessImpact: es.length ? es.filter((e) => (e.revenueRisk ?? 0) > 0).length / es.length : 0,
+        businessImpact: es.length
+          ? es.filter((e) => (e.revenueRisk ?? 0) > 0).length / es.length
+          : 0,
         segmentWeight: es.length ? (segments.enterprise ?? 0) / es.length : 0,
       };
       const { score, breakdown } = core.scoreOpportunity(signals, core.DEFAULT_WEIGHTS);
@@ -139,7 +143,8 @@ function summary() {
   const opps = scoreClusters();
   const recs = recommendations(opps);
   const sentiment = {};
-  for (const i of items) sentiment[i.enrichment.sentiment] = (sentiment[i.enrichment.sentiment] ?? 0) + 1;
+  for (const i of items)
+    sentiment[i.enrichment.sentiment] = (sentiment[i.enrichment.sentiment] ?? 0) + 1;
   return {
     totalItems: items.length,
     itemsLast7d: items.length,
@@ -175,7 +180,10 @@ async function copilot(question) {
       .filter((i) => i.status !== "duplicate")
       .map(async (i) => ({ i, sim: cosine((await ai.embedText(i.message)).vec, vec) })),
   );
-  const hits = scored.sort((a, b) => b.sim - a.sim).slice(0, 4).map((x) => x.i);
+  const hits = scored
+    .sort((a, b) => b.sim - a.sim)
+    .slice(0, 4)
+    .map((x) => x.i);
   const opps = scoreClusters().slice(0, 3);
   const lines = ["Top opportunities right now:"];
   for (const o of opps)
@@ -185,7 +193,10 @@ async function copilot(question) {
   lines.push("", "Most relevant feedback for your question:");
   for (const h of hits)
     lines.push(`- [${h.id}] (${h.source}, ${h.enrichment.sentiment}) "${h.message.slice(0, 150)}"`);
-  lines.push("", "(mock copilot: deterministic retrieval — set LLM_PROVIDER=anthropic for full reasoning)");
+  lines.push(
+    "",
+    "(mock copilot: deterministic retrieval — set LLM_PROVIDER=anthropic for full reasoning)",
+  );
   return { answer: lines.join("\n"), citations: hits.map((h) => h.id), mode: "mock" };
 }
 
@@ -205,7 +216,8 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url === "/healthz") return send(res, 200, { status: "ok", database: "in-memory" });
     if (url === "/v1/dashboard/summary") return send(res, 200, summary());
-    if (url === "/v1/opportunities") return send(res, 200, { opportunities: scoreClusters().map(strip) });
+    if (url === "/v1/opportunities")
+      return send(res, 200, { opportunities: scoreClusters().map(strip) });
     if (url === "/v1/items")
       return send(res, 200, { items: items.map((i) => ({ ...i, hash: undefined })) });
     if (url === "/v1/copilot/query" && req.method === "POST") {

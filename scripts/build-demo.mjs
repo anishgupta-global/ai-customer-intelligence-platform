@@ -1,11 +1,11 @@
 /**
  * Builds a self-contained static demo (demo/index.html) for GitHub Pages from
  * demo-data.json — the real output of the mock pipeline over the sample dataset.
- * The dashboard UI is the shipped design; copilot + accept/dismiss run client-side.
+ * Design language mirrors the portfolio (anishgupta.eu): Asana-style PM
+ * workspace — coral accent on near-black, Inter + JetBrains Mono, status pills,
+ * dark-default with a light toggle. Copilot + accept/dismiss run client-side.
  *
- *   node apps/worker/local-demo.mjs        (produces the data via the running API)
- *   node -e "...fetch... demo-data.json"   (captured once; committed)
- *   node scripts/build-demo.mjs            (regenerates demo/index.html)
+ *   node scripts/build-demo.mjs
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -15,6 +15,94 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(readFileSync(join(root, "demo-data.json"), "utf8"));
 mkdirSync(join(root, "demo"), { recursive: true });
 
+const CSS = `
+:root{
+  --coral:#ff6b6b;--coral-hover:#ff7e7e;--coral-press:#e55a5a;--coral-tint:rgba(255,107,107,.08);--on-coral:#fff;
+  --bg:#06070a;--bg-soft:#0b0f14;--bg-hover:rgba(255,255,255,.04);--topbar-bg:rgba(10,12,16,.82);--surface:#11161d;--surface-2:#161c25;
+  --border-faint:rgba(255,255,255,.05);--border-soft:rgba(255,255,255,.07);--border-medium:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.16);
+  --text:#f3f4f6;--text-2:#d1d5db;--muted:#9ca3af;
+  --ok-bg:rgba(74,222,128,.12);--ok-fg:#4ade80;--warn-fg:#fbbf24;--bad-bg:rgba(255,107,107,.14);--bad-fg:#ff6b6b;--neu-bg:rgba(156,163,175,.12);--neu-fg:#9ca3af;
+  --cat-product:#5b8def;--cat-brand:#f59e0b;--cat-ai:#a970ff;
+  --r-6:6px;--r-8:8px;--r-pill:999px;
+  --font-sans:'Inter',-apple-system,'Segoe UI',system-ui,sans-serif;--font-mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#f9fafb;--bg-soft:#f4f5f7;--bg-hover:rgba(15,20,28,.045);--topbar-bg:#fff;--surface:#fff;--surface-2:#fff;
+  --border-faint:rgba(15,20,28,.04);--border-soft:rgba(15,20,28,.08);--border-medium:rgba(15,20,28,.14);--border-strong:rgba(15,20,28,.24);
+  --text:#1f2227;--text-2:#3d4550;--muted:#6b7480;--coral:#e05252;--coral-tint:#fdeaea;--bad-fg:#b42318;--ok-fg:#15803d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:13px;line-height:20px;font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
+.banner{background:var(--surface);border-bottom:1px solid var(--border-soft);color:var(--muted);font-size:12px;text-align:center;padding:7px 16px}
+.banner a{color:var(--coral);text-decoration:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 24px;border-bottom:1px solid var(--border-soft);background:var(--topbar-bg);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;letter-spacing:-.01em}
+.brand .logo{width:22px;height:22px;border-radius:var(--r-6);background:var(--coral);display:grid;place-items:center;color:var(--on-coral);font-weight:700;font-size:11px}
+.brand small{color:var(--muted);font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.conn{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.dot{width:8px;height:8px;border-radius:var(--r-pill);background:var(--ok-fg)}
+.theme-toggle{border:1px solid var(--border-medium);background:var(--surface);color:var(--text-2);border-radius:var(--r-6);height:30px;padding:0 12px;font-family:inherit;font-size:12px;cursor:pointer}
+.theme-toggle:hover{background:var(--bg-soft)}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 80px}
+.eyebrow{font-size:10px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:6px}
+h1{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);margin-bottom:28px;font-size:13px}
+h2{font-size:16px;line-height:24px;font-weight:600;letter-spacing:-.01em;margin:30px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--r-8);padding:16px;display:flex;flex-direction:column;gap:8px;transition:background 120ms ease-out}
+.tile:hover{background:var(--bg-soft)}
+.tile .label{font-size:11px;line-height:16px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tile .value{font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.sentbar{display:flex;height:10px;border-radius:var(--r-pill);overflow:hidden;margin:4px 0 10px}
+.legend{display:flex;gap:18px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.legend b{color:var(--text);font-weight:600}
+.swatch{display:inline-block;width:8px;height:8px;border-radius:var(--r-pill);margin-right:6px;vertical-align:middle}
+.tablewrap{overflow-x:auto;border:1px solid var(--border-soft);border-radius:var(--r-8);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--border-faint);white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--bg-hover)}
+.score{font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+.pos{color:var(--ok-fg)}.neg{color:var(--bad-fg)}.neu{color:var(--muted)}
+.wrapcell{white-space:normal;min-width:240px;color:var(--text-2)}
+.rank{color:var(--muted);font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border:1px solid var(--border-soft);border-radius:var(--r-pill);font-size:11px;font-weight:500;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:var(--r-pill);background:currentColor}
+.pill.bug{border-color:transparent;background:var(--bad-bg);color:var(--bad-fg)}
+.pill.pricing{border-color:transparent;background:rgba(245,158,11,.12);color:var(--cat-brand)}
+.pill.ux{border-color:transparent;background:rgba(91,141,239,.12);color:var(--cat-product)}
+.sent{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:2px 10px;border-radius:var(--r-pill)}
+.sent::before{content:"";width:7px;height:7px;border-radius:var(--r-pill);background:currentColor}
+.sent.negative{background:var(--bad-bg);color:var(--bad-fg)}
+.sent.neutral{background:var(--neu-bg);color:var(--neu-fg)}
+.sent.positive{background:var(--ok-bg);color:var(--ok-fg)}
+.copilot{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--r-8);padding:16px}
+.copilot-row{display:flex;gap:8px}
+.copilot input{flex:1;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:var(--r-6);padding:9px 12px;color:var(--text);font-family:inherit;font-size:13px}
+.copilot input:focus{outline:none;border-color:var(--coral)}
+.btn{height:34px;padding:0 16px;border:none;border-radius:var(--r-6);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;background:var(--coral);color:var(--on-coral)}
+.btn:hover{background:var(--coral-hover)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:transparent;border:1px solid var(--border-soft);color:var(--text-2);font-family:inherit;font-weight:500;font-size:11px;padding:5px 12px;border-radius:var(--r-pill);cursor:pointer}
+.chip:hover{background:var(--bg-hover);border-color:var(--border-medium)}
+.answer{margin-top:16px;border-top:1px solid var(--border-soft);padding-top:13px;font-size:13px;color:var(--text-2);white-space:pre-wrap}
+.answer .cite{color:var(--coral);font-family:var(--font-mono)}
+.cites{color:var(--muted);font-size:12px;margin-top:10px}
+.note{color:var(--muted);font-size:12px;font-style:italic;margin-top:8px}
+.actions{display:inline-flex;gap:6px}
+.actions button{height:28px;padding:0 12px;font-size:12px;border:none;border-radius:var(--r-6);cursor:pointer;font-family:inherit;font-weight:500}
+.actions .accept{background:var(--coral);color:var(--on-coral)}
+.actions .dismiss{background:var(--surface-2);color:var(--text);border:1px solid var(--border-medium)}
+.badge{color:var(--muted);font-size:12px;text-transform:capitalize}
+.foot{color:var(--muted);font-size:12px;margin-top:36px;border-top:1px solid var(--border-soft);padding-top:18px}
+.foot code{background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:var(--r-6);padding:1px 6px;font-family:var(--font-mono)}
+.foot a{color:var(--coral)}
+`;
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -22,74 +110,22 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI Customer Intelligence — Live Demo</title>
 <meta name="description" content="Live demo of the AI Customer Intelligence Platform dashboard, running the mock pipeline over a sample feedback dataset." />
-<style>
-  :root{--bg:#0b1220;--panel:#111a2e;--panel-2:#0d1526;--border:#1f2a44;--text:#e5e9f2;--muted:#8a94ab;--accent:#5b9dff;--pos:#3ecf8e;--neg:#ff6b6b;--neu:#b8c1d4;--font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5}
-  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--panel-2);position:sticky;top:0;z-index:5}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:.95rem;letter-spacing:-.01em}
-  .brand .logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#5b9dff,#3ecf8e)}
-  .brand small{color:var(--muted);font-weight:400}
-  .banner{background:#10192e;border-bottom:1px solid var(--border);color:var(--muted);font-size:.8rem;text-align:center;padding:7px 16px}
-  .banner a{color:var(--accent)}
-  .conn{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.8rem}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 3px rgba(62,207,142,.15)}
-  main{max-width:1080px;margin:0 auto;padding:32px 24px 80px}
-  h1{font-size:1.5rem;letter-spacing:-.02em;margin-bottom:3px}
-  .sub{color:var(--muted);margin-bottom:28px;font-size:.9rem}
-  h2{font-size:1.05rem;font-weight:600;margin:30px 0 12px;letter-spacing:-.01em}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-  .tile{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:15px 18px}
-  .tile .label{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
-  .tile .value{font-size:1.7rem;font-weight:650;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .sentbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:4px 0 8px;border:1px solid var(--border)}
-  .legend{display:flex;gap:18px;color:var(--muted);font-size:.8rem;flex-wrap:wrap}
-  .legend b{color:var(--text);font-weight:600}
-  .swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
-  .tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
-  table{width:100%;border-collapse:collapse;background:var(--panel);font-size:.88rem}
-  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:top}
-  th{color:var(--muted);font-weight:500;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
-  tr:last-child td{border-bottom:none}
-  .score{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
-  .pos{color:var(--pos)}.neg{color:var(--neg)}.neu{color:var(--neu)}
-  .wrapcell{white-space:normal;min-width:240px}
-  .pill{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
-  .pill.bug{color:#ffb4a2;border-color:#4a2a2a;background:#241417}
-  .pill.pricing{color:#ffd88a;border-color:#4a3d1f;background:#221c10}
-  .pill.ux{color:#a9c7ff;border-color:#24365e;background:#10192e}
-  .sent{font-size:.72rem;padding:2px 9px;border-radius:999px}
-  .sent.negative{color:#ffb1b1;background:#2a1417}
-  .sent.neutral{color:#cfd6e6;background:#1a2133}
-  .sent.positive{color:#a7ecca;background:#0f2820}
-  .rank{color:var(--muted);font-variant-numeric:tabular-nums}
-  .copilot{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
-  .copilot-row{display:flex;gap:8px}
-  .copilot input{flex:1;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:.92rem;font-family:var(--font)}
-  .btn{border:none;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-family:var(--font);font-size:.9rem;background:var(--accent);color:#05122b}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .chip{background:#16213a;color:var(--muted);font-weight:500;font-size:.8rem;padding:6px 12px;border-radius:8px;border:none;cursor:pointer}
-  .answer{margin-top:16px;border-top:1px solid var(--border);padding-top:13px;font-size:.9rem;white-space:pre-wrap}
-  .answer .cite{color:var(--accent)}
-  .cites{color:var(--muted);font-size:.78rem;margin-top:10px}
-  .note{color:var(--muted);font-size:.78rem;font-style:italic;margin-top:8px}
-  .actions{display:inline-flex;gap:6px}
-  .actions button{padding:5px 12px;font-size:.8rem;border:none;border-radius:7px;cursor:pointer;font-family:var(--font);font-weight:600}
-  .actions .accept{background:var(--accent);color:#05122b}
-  .actions .dismiss{background:#2a3550;color:var(--text)}
-  .badge{color:var(--muted);font-size:.82rem;text-transform:capitalize}
-  .foot{color:var(--muted);font-size:.78rem;margin-top:36px;text-align:center;border-top:1px solid var(--border);padding-top:18px}
-  .foot code{background:var(--panel-2);border:1px solid var(--border);border-radius:4px;padding:1px 6px}
-  .foot a{color:var(--accent)}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+<style>${CSS}</style>
 </head>
 <body>
 <div class="banner">Live demo · running the mock pipeline over a sample dataset · <a href="https://github.com/anishgupta-global/ai-customer-intelligence-platform">source on GitHub</a></div>
-<div class="topbar">
-  <div class="brand"><span class="logo" aria-hidden="true"></span> AI Customer Intelligence <small>· Demo Org</small></div>
-  <div class="conn"><span class="dot" aria-hidden="true"></span> 4 connectors syncing</div>
-</div>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">ai</span> Customer Intelligence <small>· Demo Org</small></div>
+  <div class="topbar-right">
+    <span class="conn"><span class="dot" aria-hidden="true"></span> 4 connectors syncing</span>
+    <button class="theme-toggle" id="theme" aria-label="Toggle color theme">☾ Dark</button>
+  </div>
+</header>
 <main>
+  <p class="eyebrow">Workspace overview</p>
   <h1>Customer Intelligence</h1>
   <p class="sub">Autonomous feedback analysis — live view</p>
   <div class="tiles" id="tiles"></div>
@@ -111,22 +147,20 @@ const html = `<!doctype html>
   <div class="tablewrap"><table><thead><tr><th>#</th><th>Theme</th><th>Kind</th><th>Items</th><th>Score</th><th>Revenue at risk</th><th>Segments</th></tr></thead><tbody id="opps"></tbody></table></div>
   <h2>Latest feedback</h2>
   <div class="tablewrap"><table><thead><tr><th>Source</th><th>Message</th><th>Topic</th><th>Sentiment</th></tr></thead><tbody id="feed"></tbody></table></div>
-  <p class="foot">Static showcase build · data is the real output of the deterministic mock pipeline (<code>@acip/ai</code> + <code>@acip/core</code>) over <code>examples/sample-feedback.json</code>. The full app adds Postgres+pgvector, Redis/BullMQ, live connectors, and real-LLM enrichment — run it with <code>docker compose --profile app up</code>. <a href="https://github.com/anishgupta-global/ai-customer-intelligence-platform">GitHub →</a></p>
+  <p class="foot">Static showcase · data is the real output of the deterministic mock pipeline (<code>@acip/ai</code> + <code>@acip/core</code>) over <code>examples/sample-feedback.json</code>. Design mirrors the portfolio at anishgupta.eu. The full app adds Postgres+pgvector, Redis/BullMQ, live connectors, and real-LLM enrichment — run it with <code>docker compose --profile app up</code>. <a href="https://github.com/anishgupta-global/ai-customer-intelligence-platform">GitHub →</a></p>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)};
 const S = DATA.summary, CORPUS = DATA.corpus;
 const money = v => v>=1000 ? "$"+Math.round(v/1000)+"k" : "$"+Math.round(v);
-const sClass = s => s==="positive"?"pos":s==="negative"?"neg":"neu";
 const kindPill = k => k==="bug"?"bug":k==="pricing"?"pricing":"ux";
 const esc = s => (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-
 function renderTiles(){
   const t=[["Feedback items",S.totalItems],["Last 7 days",S.itemsLast7d],["Themes",S.clusterCount],["Revenue at risk",money(S.revenueAtRisk),"neg"]];
   document.getElementById("tiles").innerHTML=t.map(([l,v,c])=>\`<div class="tile"><div class="label">\${l}</div><div class="value \${c||""}">\${v}</div></div>\`).join("");
   const neg=S.sentiment.negative||0,neu=S.sentiment.neutral||0,pos=S.sentiment.positive||0,tot=neg+neu+pos||1;
-  document.getElementById("sentbar").innerHTML=\`<span style="width:\${neg/tot*100}%;background:var(--neg)"></span><span style="width:\${neu/tot*100}%;background:#39435f"></span><span style="width:\${pos/tot*100}%;background:var(--pos)"></span>\`;
-  document.getElementById("legend").innerHTML=\`<span><span class="swatch" style="background:var(--neg)"></span>Negative <b>\${neg}</b></span><span><span class="swatch" style="background:#39435f"></span>Neutral <b>\${neu}</b></span><span><span class="swatch" style="background:var(--pos)"></span>Positive <b>\${pos}</b></span>\`;
+  document.getElementById("sentbar").innerHTML=\`<span style="width:\${neg/tot*100}%;background:var(--bad-fg)"></span><span style="width:\${neu/tot*100}%;background:var(--neu-fg)"></span><span style="width:\${pos/tot*100}%;background:var(--ok-fg)"></span>\`;
+  document.getElementById("legend").innerHTML=\`<span><span class="swatch" style="background:var(--bad-fg)"></span>Negative <b>\${neg}</b></span><span><span class="swatch" style="background:var(--neu-fg)"></span>Neutral <b>\${neu}</b></span><span><span class="swatch" style="background:var(--ok-fg)"></span>Positive <b>\${pos}</b></span>\`;
 }
 const recState={};
 function renderRecs(){
@@ -149,8 +183,7 @@ function renderFeed(){
 }
 const STOP=new Set("the a an is are was to of for in on and or we our i you it that this my with not but".split(" "));
 function copilot(q){
-  const qt=q.toLowerCase().match(/[a-z]+/g)||[];
-  const terms=qt.filter(t=>t.length>2&&!STOP.has(t));
+  const terms=(q.toLowerCase().match(/[a-z]+/g)||[]).filter(t=>t.length>2&&!STOP.has(t));
   const scored=CORPUS.map(c=>{const hay=(c.message+" "+c.topic+" "+c.intent).toLowerCase();let s=0;for(const t of terms)if(hay.includes(t))s++;if(c.sentiment==="negative"&&(terms.includes("churn")||terms.includes("cancel")||terms.includes("pain")))s+=0.5;return{c,s};});
   scored.sort((a,b)=>b.s-a.s);
   const hits=scored.filter(x=>x.s>0).slice(0,4).map(x=>x.c);
@@ -159,14 +192,17 @@ function copilot(q){
   S.topOpportunities.slice(0,3).forEach(o=>lines.push(\`- \${o.title} (score \${o.score}, \${o.itemCount} reports, \${money(o.revenueAtRisk)} at risk)\`));
   lines.push("","Most relevant feedback for your question:");
   pick.forEach(c=>lines.push(\`- [\${c.id}] (\${c.source}, \${c.sentiment}) "\${c.message.slice(0,150)}"\`));
-  const cites=pick.length;
-  document.getElementById("answer").innerHTML=\`<div class="answer">\${esc(lines.join("\\n")).replace(/\\[([a-z0-9-]+)\\]/gi,'<span class="cite">[$1]</span>')}</div><p class="cites">Cited \${cites} feedback item(s) · grounded in real records.</p><p class="note">mock copilot: deterministic retrieval without LLM reasoning — the deployed app uses Claude tool-calling for full answers.</p>\`;
+  document.getElementById("answer").innerHTML=\`<div class="answer">\${esc(lines.join("\\n")).replace(/\\[([a-z0-9-]+)\\]/gi,'<span class="cite">[$1]</span>')}</div><p class="cites">Cited \${pick.length} feedback item(s) · grounded in real records.</p><p class="note">mock copilot: deterministic retrieval without LLM reasoning — the deployed app uses Claude tool-calling for full answers.</p>\`;
 }
 const CHIPS=["Why is churn increasing?","What features should we build next?","Which complaints affect enterprise customers?","Summarize this week's pain points."];
 document.getElementById("chips").innerHTML=CHIPS.map(c=>\`<button class="chip">\${c}</button>\`).join("");
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{document.getElementById("q").value=b.textContent;copilot(b.textContent);});
 document.getElementById("ask").onclick=()=>copilot(document.getElementById("q").value);
 document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")copilot(e.target.value);});
+const tbtn=document.getElementById("theme");
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);tbtn.textContent=t==="dark"?"☾ Dark":"☀ Light";try{localStorage.setItem("acip-theme",t)}catch(e){}}
+tbtn.onclick=()=>applyTheme(document.documentElement.getAttribute("data-theme")==="light"?"dark":"light");
+try{applyTheme(localStorage.getItem("acip-theme")||"dark")}catch(e){applyTheme("dark")}
 renderTiles();renderRecs();renderOpps();renderFeed();copilot(document.getElementById("q").value);
 </script>
 </body>
