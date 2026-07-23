@@ -330,6 +330,16 @@ export function buildDataset({ now = Date.now(), total = 1600, seed = 20260723 }
   for (const it of recentItems)
     sentiment[it.enrichment.sentiment] = (sentiment[it.enrichment.sentiment] ?? 0) + 1;
 
+  // Most-requested features this week — powers the copilot's "what to build" answer.
+  const fr = {};
+  for (const it of recentItems)
+    if (it.enrichment.intent === "feature_request")
+      fr[it.enrichment.topic] = (fr[it.enrichment.topic] ?? 0) + 1;
+  const featureThemes = Object.entries(fr)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([topic, count]) => ({ topic, count }));
+
   // 14-day trend (day 0..13) with sentiment split.
   const trend = Array.from({ length: 14 }, (_, d) => ({
     day: d,
@@ -390,6 +400,7 @@ export function buildDataset({ now = Date.now(), total = 1600, seed = 20260723 }
     clusterCount: clusters.size,
     revenueAtRisk: sumRisk(recentItems),
     revenueWow: wow(sumRisk(recentItems), sumRisk(priorItems)),
+    featureThemes,
     trend,
     topOpportunities: opps.slice(0, 8).map((o) => ({
       title: o.title,
@@ -427,6 +438,7 @@ export function buildDataset({ now = Date.now(), total = 1600, seed = 20260723 }
       sentiment: i.enrichment.sentiment,
       topic: i.enrichment.topic,
       intent: i.enrichment.intent,
+      segment: i.enrichment.segment ?? "unknown",
     }));
 
   return { summary, corpus };

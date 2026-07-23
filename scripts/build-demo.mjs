@@ -236,16 +236,26 @@ function renderFeed(){
 }
 const STOP=new Set("the a an is are was to of for in on and or we our i you it that this my with not but".split(" "));
 function copilot(q){
-  const terms=(q.toLowerCase().match(/[a-z]+/g)||[]).filter(t=>t.length>2&&!STOP.has(t));
-  const scored=CORPUS.map(c=>{const hay=(c.message+" "+c.topic+" "+c.intent).toLowerCase();let s=0;for(const t of terms)if(hay.includes(t))s++;if(c.sentiment==="negative"&&(terms.includes("churn")||terms.includes("cancel")||terms.includes("pain")))s+=0.5;return{c,s};});
+  const qlc=q.toLowerCase();
+  const terms=(qlc.match(/[a-z]+/g)||[]).filter(t=>t.length>2&&!STOP.has(t));
+  const wantFeature=/(feature|build|next|request|roadmap|improv|prioriti|wish|missing)/.test(qlc);
+  const wantChurn=/(churn|cancel|leav|retention|switch|downgrade|renew)/.test(qlc);
+  const wantEnterprise=/(enterprise|segment|account)/.test(qlc);
+  const scored=CORPUS.map(c=>{const hay=(c.message+" "+c.topic+" "+c.intent).toLowerCase();let s=0;for(const t of terms)if(hay.includes(t))s++;if(wantFeature&&c.intent==="feature_request")s+=3;if(wantChurn&&c.intent==="churn_risk")s+=3;if(wantEnterprise&&c.segment==="enterprise")s+=1.5;return{c,s};});
   scored.sort((a,b)=>b.s-a.s);
-  const hits=scored.filter(x=>x.s>0).slice(0,5).map(x=>x.c);
-  const pick=hits.length?hits:CORPUS.filter(c=>c.sentiment==="negative").slice(0,5);
-  const lines=["Top opportunities right now:"];
-  S.topOpportunities.slice(0,3).forEach(o=>lines.push(\`- \${o.title} (score \${o.score}, \${o.recent} reports this week, \${money(o.revenueAtRisk)} at risk)\`));
-  lines.push("","Most relevant feedback for your question:");
-  pick.forEach(c=>lines.push(\`- [\${c.id}] (\${c.source}, \${c.sentiment}) "\${c.message.slice(0,150)}"\`));
-  document.getElementById("answer").innerHTML=\`<div class="answer">\${esc(lines.join("\\n")).replace(/\\[([a-z0-9-]+)\\]/gi,'<span class="cite">[$1]</span>')}</div><p class="cites">Cited \${pick.length} feedback item(s) · retrieved from \${nf.format(S.itemsLast7d)} this week.</p><p class="note">mock copilot: deterministic retrieval without LLM reasoning — the deployed app uses Claude tool-calling for full answers.</p>\`;
+  let hits=scored.filter(x=>x.s>0).slice(0,5).map(x=>x.c);
+  if(!hits.length){const pool=wantFeature?CORPUS.filter(c=>c.intent==="feature_request"):wantChurn?CORPUS.filter(c=>c.intent==="churn_risk"):CORPUS.filter(c=>c.sentiment==="negative");hits=(pool.length?pool:CORPUS).slice(0,5);}
+  const lines=[];
+  if(wantFeature&&(S.featureThemes||[]).length){
+    lines.push("Most-requested features this week:");
+    S.featureThemes.slice(0,5).forEach(f=>lines.push(\`- \${f.topic} — \${f.count} requests\`));
+  } else {
+    lines.push("Top opportunities right now:");
+    S.topOpportunities.slice(0,3).forEach(o=>lines.push(\`- \${o.title} (score \${o.score}, \${o.recent} reports this week, \${money(o.revenueAtRisk)} at risk)\`));
+  }
+  lines.push("",wantFeature?"Representative requests:":"Most relevant feedback for your question:");
+  hits.forEach(c=>lines.push(\`- [\${c.id}] (\${c.source}, \${c.sentiment}) "\${c.message.slice(0,150)}"\`));
+  document.getElementById("answer").innerHTML=\`<div class="answer">\${esc(lines.join("\\n")).replace(/\\[([a-z0-9-]+)\\]/gi,'<span class="cite">[$1]</span>')}</div><p class="cites">Cited \${hits.length} feedback item(s) · retrieved from \${nf.format(S.itemsLast7d)} this week.</p><p class="note">mock copilot: deterministic retrieval without LLM reasoning — the deployed app uses Claude tool-calling for full answers.</p>\`;
 }
 const CHIPS=["Why is churn increasing?","What features should we build next?","Which complaints affect enterprise customers?","Summarize this week's pain points."];
 document.getElementById("chips").innerHTML=CHIPS.map(c=>\`<button class="chip">\${c}</button>\`).join("");

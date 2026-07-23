@@ -15,33 +15,57 @@ const recStatus = {};
 const STOP = new Set(
   "the a an is are was to of for in on and or we our i you it that this my with not but".split(" "),
 );
+const money = (v) =>
+  v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : "$" + Math.round(v).toLocaleString("en-US");
+
+// Intent-aware retrieval: a "what to build" question surfaces feature requests,
+// a churn question surfaces churn/pricing signals, etc. — not just keyword hits.
 function copilot(q) {
-  const terms = (q.toLowerCase().match(/[a-z]+/g) || []).filter(
-    (t) => t.length > 2 && !STOP.has(t),
-  );
+  const qlc = q.toLowerCase();
+  const terms = (qlc.match(/[a-z]+/g) || []).filter((t) => t.length > 2 && !STOP.has(t));
+  const wantFeature = /(feature|build|next|request|roadmap|improv|prioriti|wish|missing)/.test(qlc);
+  const wantChurn = /(churn|cancel|leav|retention|switch|downgrade|renew)/.test(qlc);
+  const wantEnterprise = /(enterprise|segment|account)/.test(qlc);
+
   const scored = corpus.map((c) => {
     const hay = (c.message + " " + c.topic + " " + c.intent).toLowerCase();
     let s = 0;
     for (const t of terms) if (hay.includes(t)) s++;
-    if (
-      c.sentiment === "negative" &&
-      (terms.includes("churn") || terms.includes("cancel") || terms.includes("pain"))
-    )
-      s += 0.5;
+    if (wantFeature && c.intent === "feature_request") s += 3;
+    if (wantChurn && c.intent === "churn_risk") s += 3;
+    if (wantEnterprise && c.segment === "enterprise") s += 1.5;
     return { c, s };
   });
   scored.sort((a, b) => b.s - a.s);
-  const pick = scored
+  let hits = scored
     .filter((x) => x.s > 0)
     .slice(0, 5)
     .map((x) => x.c);
-  const hits = pick.length ? pick : corpus.filter((c) => c.sentiment === "negative").slice(0, 5);
-  const lines = ["Top opportunities right now:"];
-  for (const o of summary.topOpportunities.slice(0, 3))
-    lines.push(
-      `- ${o.title} (score ${o.score}, ${o.recent} reports this week, $${Math.round(o.revenueAtRisk).toLocaleString("en-US")} at risk)`,
-    );
-  lines.push("", "Most relevant feedback for your question:");
+  if (!hits.length) {
+    const pool = wantFeature
+      ? corpus.filter((c) => c.intent === "feature_request")
+      : wantChurn
+        ? corpus.filter((c) => c.intent === "churn_risk")
+        : corpus.filter((c) => c.sentiment === "negative");
+    hits = (pool.length ? pool : corpus).slice(0, 5);
+  }
+
+  const lines = [];
+  if (wantFeature && (summary.featureThemes ?? []).length) {
+    lines.push("Most-requested features this week:");
+    for (const f of summary.featureThemes.slice(0, 5))
+      lines.push(`- ${f.topic} — ${f.count} requests`);
+  } else {
+    lines.push("Top opportunities right now:");
+    for (const o of summary.topOpportunities.slice(0, 3))
+      lines.push(
+        `- ${o.title} (score ${o.score}, ${o.recent} reports this week, ${money(o.revenueAtRisk)} at risk)`,
+      );
+  }
+  lines.push(
+    "",
+    wantFeature ? "Representative requests:" : "Most relevant feedback for your question:",
+  );
   for (const h of hits)
     lines.push(`- [${h.id}] (${h.source}, ${h.sentiment}) "${h.message.slice(0, 150)}"`);
   lines.push(
